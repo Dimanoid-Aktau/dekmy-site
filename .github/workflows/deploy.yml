@@ -1,0 +1,45 @@
+name: Deploy site to GitHub Pages
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+# Read the repository, and mint the short-lived identity Pages needs to deploy.
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+# Let a newer push supersede a run that has not deployed yet, but never cancel
+# a deployment already in flight — that can leave the live site half-updated.
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@v4
+
+      - name: Configure Pages
+        uses: actions/configure-pages@v5
+
+      # Gate the deploy on the catalog self-check: a dataset that fails
+      # referential integrity or translation parity must not reach the site.
+      - name: Verify the catalog dataset
+        run: node site/assets/js/data.test.js
+
+      - name: Upload the site directory
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
