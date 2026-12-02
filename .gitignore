@@ -1,0 +1,13 @@
+# The product catalog is byte-identical to site/assets/catalog-dekmy.pdf, which
+# the site links to. Committing both would add 42 MB of duplicate history.
+/КАТАЛОГ ПРОДУКЦИИ DEKMY.pdf
+
+# Local Claude Code state. launch.json is committed on purpose: it records how
+# to start the preview server for this project.
+.claude/settings.local.json
+
+# OS and editor noise
+Thumbs.db
+desktop.ini
+.DS_Store
+*.swp

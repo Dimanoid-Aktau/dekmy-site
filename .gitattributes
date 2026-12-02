@@ -1,0 +1,9 @@
+# Normalise text files to LF inside the repository so the same checkout works
+# on Windows, macOS and Linux without reformatting every line.
+* text=auto
+
+# Binary assets must never be line-ending converted.
+*.pdf  binary
+*.webp binary
+*.png  binary
+*.jpg  binary

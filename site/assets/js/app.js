@@ -1,0 +1,780 @@
+/**
+ * DEKMY site behaviour: language switching, catalog rendering and scroll effects.
+ *
+ * Depends on `assets/js/data.js`, which must load first and define
+ * `window.DEKMY` with `categories`, `brands`, `products` and `strings`.
+ */
+
+(function () {
+  'use strict';
+
+  /** @typedef {'ru' | 'kk'} LanguageCode */
+
+  var ALL = 'all';
+  var STORAGE_KEY = 'dekmy.lang';
+  var SUPPORTED_LANGUAGES = ['ru', 'kk'];
+  var DEFAULT_LANGUAGE = 'ru';
+  var HTML_LANG = { ru: 'ru', kk: 'kk' };
+  var REVEAL_STAGGER_MS = 110;
+  var COUNTER_DURATION_MS = 1100;
+  var STUCK_AFTER_PX = 40;
+  var TOP_BUTTON_AFTER_PX = 600;
+  var LOAD_FALLBACK_MS = 2500;
+
+  var reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+
+  // ---------------------------------------------------------------- data
+
+  /**
+   * Validate the loaded catalog and return it.
+   *
+   * Every product must point at a category and a brand that exist, otherwise a
+   * card would render with an empty label and a broken filter. A bad dataset is
+   * a build error, so it fails loudly rather than degrading silently.
+   *
+   * @returns {{categories: object[], brands: object[], products: object[], strings: object}}
+   * @throws {Error} when the dataset is missing or internally inconsistent.
+   */
+  function loadCatalog() {
+    var data = window.DEKMY;
+    var required = ['products', 'categories', 'brands', 'strings', 'plurals', 'pluralIndex'];
+    if (!data || required.some(function (key) { return !data[key]; })) {
+      throw new Error('DEKMY: assets/js/data.js did not load before app.js');
+    }
+
+    var categoryIds = data.categories.map(function (category) { return category.id; });
+    var brandIds = data.brands.map(function (brand) { return brand.id; });
+
+    data.products.forEach(function (product) {
+      if (categoryIds.indexOf(product.categoryId) === -1) {
+        throw new Error('DEKMY: product ' + product.id + ' has unknown category ' + product.categoryId);
+      }
+      if (brandIds.indexOf(product.brandId) === -1) {
+        throw new Error('DEKMY: product ' + product.id + ' has unknown brand ' + product.brandId);
+      }
+    });
+
+    return data;
+  }
+
+  // ---------------------------------------------------------------- helpers
+
+  /* Setting an image's `src` starts the fetch at once, so the attributes that
+     control how it is fetched must already be on the element. */
+  var ATTRIBUTES_BEFORE_SRC = ['loading', 'decoding', 'fetchpriority', 'sizes', 'srcset'];
+
+  /**
+   * Create an element. Children are appended as text or nodes, never parsed as
+   * HTML, so catalog text can never be interpreted as markup.
+   *
+   * @param {string} tag
+   * @param {Record<string, string>} [attributes]
+   * @param {Array<Node|string>} [children]
+   * @returns {HTMLElement}
+   */
+  function el(tag, attributes, children) {
+    var node = document.createElement(tag);
+
+    if (attributes) {
+      var names = Object.keys(attributes);
+      var ordered = ATTRIBUTES_BEFORE_SRC.filter(function (name) {
+        return names.indexOf(name) !== -1;
+      }).concat(names.filter(function (name) {
+        return ATTRIBUTES_BEFORE_SRC.indexOf(name) === -1;
+      }));
+
+      ordered.forEach(function (name) {
+        if (attributes[name] !== null && attributes[name] !== undefined) {
+          node.setAttribute(name, attributes[name]);
+        }
+      });
+    }
+
+    (children || []).forEach(function (child) {
+      node.appendChild(typeof child === 'string' ? document.createTextNode(child) : child);
+    });
+    return node;
+  }
+
+  /** @param {string} selector @returns {HTMLElement} */
+  function need(selector) {
+    var node = document.querySelector(selector);
+    if (!node) {
+      throw new Error('DEKMY: required element missing: ' + selector);
+    }
+    return /** @type {HTMLElement} */ (node);
+  }
+
+  /**
+   * Read the stored language. Private-mode browsers throw on storage access,
+   * so a failure falls back to the default rather than breaking the page.
+   *
+   * @returns {LanguageCode}
+   */
+  function readStoredLanguage() {
+    try {
+      var stored = window.localStorage.getItem(STORAGE_KEY);
+      return SUPPORTED_LANGUAGES.indexOf(stored) === -1
+        ? DEFAULT_LANGUAGE
+        : /** @type {LanguageCode} */ (stored);
+    } catch (error) {
+      return DEFAULT_LANGUAGE;
+    }
+  }
+
+  /** @param {LanguageCode} language */
+  function storeLanguage(language) {
+    try {
+      window.localStorage.setItem(STORAGE_KEY, language);
+    } catch (error) {
+      // Storage is unavailable (private mode or blocked cookies); the choice
+      // still applies to this page view, it just will not be remembered.
+    }
+  }
+
+  // ---------------------------------------------------------------- app
+
+  var catalog = loadCatalog();
+
+  /** @type {LanguageCode} */
+  var language = readStoredLanguage();
+  var activeCategory = ALL;
+  var activeBrand = ALL;
+
+  var nodes = {
+    header: need('#siteHeader'),
+    nav: need('#siteNav'),
+    navToggle: need('#navToggle'),
+    categoryGrid: need('#categoryGrid'),
+    categoryFilters: need('#categoryFilters'),
+    brandFilters: need('#brandFilters'),
+    productGrid: need('#productGrid'),
+    productCount: need('#catalogCount'),
+    catalogEmpty: need('#catalogEmpty'),
+    catalogReset: need('#catalogReset'),
+    brandGrid: need('#brandGrid'),
+    toTop: need('#toTop'),
+    lightbox: /** @type {HTMLDialogElement} */ (need('#lightbox')),
+    lightboxImg: /** @type {HTMLImageElement} */ (need('#lightboxImg')),
+    lightboxTitle: need('#lightboxTitle'),
+    lightboxMeta: need('#lightboxMeta'),
+    lightboxClose: need('#lightboxClose'),
+    footerYear: need('#footerYear'),
+  };
+
+  /**
+   * Look up an interface string for the active language.
+   * @param {string} key
+   * @returns {string}
+   */
+  function t(key) {
+    var table = catalog.strings[language];
+    if (!table || typeof table[key] !== 'string') {
+      throw new Error('DEKMY: missing translation "' + key + '" for ' + language);
+    }
+    return table[key];
+  }
+
+  /**
+   * Format a count with its agreeing noun, e.g. "41 позиция".
+   * @param {string} nounKey Key in the plurals table.
+   * @param {number} count
+   * @returns {string}
+   */
+  function countWithNoun(nounKey, count) {
+    var forms = catalog.plurals[language] && catalog.plurals[language][nounKey];
+    if (!forms || forms.length !== 3) {
+      throw new Error('DEKMY: missing plural forms "' + nounKey + '" for ' + language);
+    }
+    return count + ' ' + forms[catalog.pluralIndex(language, count)];
+  }
+
+  /** @param {string} categoryId @returns {object} */
+  function categoryById(categoryId) {
+    var found = catalog.categories.filter(function (category) { return category.id === categoryId; })[0];
+    if (!found) {
+      throw new Error('DEKMY: unknown category ' + categoryId);
+    }
+    return found;
+  }
+
+  /** @param {string} brandId @returns {object} */
+  function brandById(brandId) {
+    var found = catalog.brands.filter(function (brand) { return brand.id === brandId; })[0];
+    if (!found) {
+      throw new Error('DEKMY: unknown brand ' + brandId);
+    }
+    return found;
+  }
+
+  /** @param {string} categoryId @returns {number} */
+  function countByCategory(categoryId) {
+    return catalog.products.filter(function (product) {
+      return product.categoryId === categoryId;
+    }).length;
+  }
+
+  /** @param {string} brandId @returns {number} */
+  function countByBrand(brandId) {
+    return catalog.products.filter(function (product) {
+      return product.brandId === brandId;
+    }).length;
+  }
+
+  /** @returns {object[]} products matching the active filters */
+  function filteredProducts() {
+    return catalog.products.filter(function (product) {
+      var categoryMatches = activeCategory === ALL || product.categoryId === activeCategory;
+      var brandMatches = activeBrand === ALL || product.brandId === activeBrand;
+      return categoryMatches && brandMatches;
+    });
+  }
+
+  // ---------------------------------------------------------------- i18n
+
+  /** Apply every `data-i18n` binding for the active language. */
+  function applyTranslations() {
+    document.documentElement.lang = HTML_LANG[language];
+    document.documentElement.setAttribute('data-lang', language);
+
+    var bindings = document.querySelectorAll('[data-i18n]');
+    Array.prototype.forEach.call(bindings, function (node) {
+      var key = node.getAttribute('data-i18n');
+      var attribute = node.getAttribute('data-i18n-attr');
+      if (attribute) {
+        node.setAttribute(attribute, t(key));
+      } else {
+        node.textContent = t(key);
+      }
+    });
+
+    var buttons = document.querySelectorAll('[data-lang-choice]');
+    Array.prototype.forEach.call(buttons, function (button) {
+      button.setAttribute('aria-pressed', String(button.getAttribute('data-lang-choice') === language));
+    });
+  }
+
+  /** @param {LanguageCode} next */
+  function setLanguage(next) {
+    if (SUPPORTED_LANGUAGES.indexOf(next) === -1 || next === language) {
+      return;
+    }
+    language = next;
+    storeLanguage(next);
+    applyTranslations();
+    renderCategories();
+    renderBrands();
+    renderFilters();
+    renderProducts();
+  }
+
+  // ---------------------------------------------------------------- rendering
+
+  function renderCategories() {
+    nodes.categoryGrid.textContent = '';
+
+    catalog.categories.forEach(function (category, index) {
+      var image = el('img', {
+        src: 'assets/img/categories/' + category.cover + '.webp',
+        width: '1100',
+        height: '825',
+        alt: category.name[language] + ' — ' + t('categories.eyebrow'),
+        loading: 'lazy',
+        decoding: 'async',
+      });
+
+      var link = el('a', {
+        class: 'catCard__link',
+        href: '#catalog',
+        'data-category-jump': category.id,
+      }, [category.name[language]]);
+
+      var card = el('li', { class: 'catCard reveal', 'data-reveal-step': String(index % 4) }, [
+        el('div', { class: 'catCard__media' }, [
+          image,
+          el('span', { class: 'catCard__count' }, [
+            countWithNoun('positions', countByCategory(category.id)),
+          ]),
+        ]),
+        el('div', { class: 'catCard__body' }, [
+          el('h3', { class: 'catCard__title' }, [link]),
+          el('p', { class: 'catCard__blurb' }, [category.blurb[language]]),
+          el('span', { class: 'catCard__cta', 'aria-hidden': 'true' }, [t('categories.view') + ' →']),
+        ]),
+      ]);
+
+      nodes.categoryGrid.appendChild(card);
+    });
+
+    observeReveals(nodes.categoryGrid);
+  }
+
+  function renderBrands() {
+    nodes.brandGrid.textContent = '';
+
+    catalog.brands.forEach(function (brand, index) {
+      nodes.brandGrid.appendChild(
+        el('li', { class: 'brandCard reveal', 'data-reveal-step': String(index % 4) }, [
+          el('h3', { class: 'brandCard__name' }, [brand.name]),
+          el('p', { class: 'brandCard__note' }, [brand.note[language]]),
+          el('p', { class: 'brandCard__count' }, [
+            countWithNoun('positions', countByBrand(brand.id)),
+          ]),
+        ])
+      );
+    });
+  }
+
+  /**
+   * @param {string} value   Filter value this chip selects.
+   * @param {string} label   Visible chip text.
+   * @param {string} group   'category' or 'brand'.
+   * @param {boolean} pressed
+   * @returns {HTMLElement}
+   */
+  function filterChip(value, label, group, pressed) {
+    return el('button', {
+      type: 'button',
+      class: 'chip',
+      'data-filter-group': group,
+      'data-filter-value': value,
+      'aria-pressed': String(pressed),
+    }, [label]);
+  }
+
+  function renderFilters() {
+    nodes.categoryFilters.textContent = '';
+    nodes.categoryFilters.appendChild(
+      filterChip(ALL, t('catalog.all'), 'category', activeCategory === ALL)
+    );
+    catalog.categories.forEach(function (category) {
+      nodes.categoryFilters.appendChild(
+        filterChip(category.id, category.name[language], 'category', activeCategory === category.id)
+      );
+    });
+
+    nodes.brandFilters.textContent = '';
+    nodes.brandFilters.appendChild(
+      filterChip(ALL, t('catalog.all'), 'brand', activeBrand === ALL)
+    );
+    catalog.brands.forEach(function (brand) {
+      nodes.brandFilters.appendChild(
+        filterChip(brand.id, brand.name, 'brand', activeBrand === brand.id)
+      );
+    });
+  }
+
+  /**
+   * Build one product card.
+   * @param {object} product
+   * @returns {HTMLElement}
+   */
+  function productCard(product) {
+    var name = product.name[language];
+    var brand = brandById(product.brandId);
+    var packs = product.packs.length ? product.packs.join(', ') : t('catalog.packsNa');
+
+    var zoom = el('button', {
+      type: 'button',
+      class: 'prodCard__zoom',
+      'data-zoom': product.id,
+    }, [el('span', {}, [t('catalog.zoom') + ': ' + name])]);
+
+    var fatTags = product.fat.map(function (value) {
+      return el('span', { class: 'tag tag--fat' }, [value]);
+    });
+
+    return el('li', { class: 'prodCard reveal' }, [
+      el('div', { class: 'prodCard__media' }, [
+        el('img', {
+          src: 'assets/img/products/' + product.id + '.webp',
+          // Intrinsic size of the generated file, so the ratio is right before
+          // the stylesheet applies its own 3:4 frame.
+          width: '760',
+          height: '1098',
+          alt: name + ' — ' + brand.name,
+          loading: 'lazy',
+          decoding: 'async',
+        }),
+        el('span', { class: 'prodCard__brand' }, [brand.name]),
+        zoom,
+      ]),
+      el('div', { class: 'prodCard__body' }, [
+        el('h3', { class: 'prodCard__title' }, [name]),
+        el('div', { class: 'prodCard__specs' }, [
+          el('p', { class: 'prodCard__spec' }, [
+            el('span', { class: 'prodCard__specKey' }, [t('catalog.packs') + ':']),
+            el('span', { class: 'prodCard__tags' }, product.packs.length
+              ? product.packs.map(function (pack) { return el('span', { class: 'tag' }, [pack]); })
+              : [el('span', { class: 'tag' }, [packs])]),
+          ]),
+          el('p', { class: 'prodCard__spec' }, [
+            el('span', { class: 'prodCard__specKey' }, [t('catalog.fat') + ':']),
+            el('span', { class: 'prodCard__tags' }, fatTags),
+          ]),
+        ]),
+      ]),
+    ]);
+  }
+
+  function renderProducts() {
+    var products = filteredProducts();
+
+    nodes.productGrid.textContent = '';
+    products.forEach(function (product) {
+      nodes.productGrid.appendChild(productCard(product));
+    });
+
+    nodes.productCount.textContent = String(products.length);
+    nodes.catalogEmpty.hidden = products.length > 0;
+
+    observeReveals(nodes.productGrid);
+  }
+
+  // ---------------------------------------------------------------- filters
+
+  /**
+   * @param {string} group 'category' or 'brand'
+   * @param {string} value
+   */
+  function setFilter(group, value) {
+    if (group === 'category') {
+      activeCategory = value;
+    } else {
+      activeBrand = value;
+    }
+    renderFilters();
+    renderProducts();
+  }
+
+  function bindFilters() {
+    [nodes.categoryFilters, nodes.brandFilters].forEach(function (container) {
+      container.addEventListener('click', function (event) {
+        var chip = /** @type {HTMLElement} */ (event.target).closest('[data-filter-value]');
+        if (chip) {
+          setFilter(chip.getAttribute('data-filter-group'), chip.getAttribute('data-filter-value'));
+        }
+      });
+    });
+
+    nodes.catalogReset.addEventListener('click', function () {
+      activeCategory = ALL;
+      activeBrand = ALL;
+      renderFilters();
+      renderProducts();
+    });
+
+    // A category card jumps to the catalog with that category preselected.
+    nodes.categoryGrid.addEventListener('click', function (event) {
+      var link = /** @type {HTMLElement} */ (event.target).closest('[data-category-jump]');
+      if (link) {
+        setFilter('category', link.getAttribute('data-category-jump'));
+      }
+    });
+  }
+
+  // ---------------------------------------------------------------- lightbox
+
+  /** @param {string} productId */
+  function openLightbox(productId) {
+    var product = catalog.products.filter(function (item) { return item.id === productId; })[0];
+    if (!product) {
+      throw new Error('DEKMY: cannot zoom unknown product ' + productId);
+    }
+
+    var brand = brandById(product.brandId);
+    var packs = product.packs.length ? product.packs.join(', ') : t('catalog.packsNa');
+
+    nodes.lightboxImg.src = 'assets/img/products/' + product.id + '@lg.webp';
+    nodes.lightboxImg.alt = product.name[language] + ' — ' + brand.name;
+    nodes.lightboxTitle.textContent = product.name[language];
+    nodes.lightboxMeta.textContent =
+      brand.name + ' · ' + t('catalog.packs') + ': ' + packs +
+      ' · ' + t('catalog.fat') + ': ' + product.fat.join(', ');
+
+    nodes.lightbox.showModal();
+  }
+
+  function bindLightbox() {
+    nodes.productGrid.addEventListener('click', function (event) {
+      var trigger = /** @type {HTMLElement} */ (event.target).closest('[data-zoom]');
+      if (trigger) {
+        openLightbox(trigger.getAttribute('data-zoom'));
+      }
+    });
+
+    nodes.lightboxClose.addEventListener('click', function () {
+      nodes.lightbox.close();
+    });
+
+    // Clicking the backdrop (the dialog element itself) dismisses the preview.
+    nodes.lightbox.addEventListener('click', function (event) {
+      if (event.target === nodes.lightbox) {
+        nodes.lightbox.close();
+      }
+    });
+  }
+
+  // ---------------------------------------------------------------- reveal
+
+  var revealObserver = new IntersectionObserver(function (entries) {
+    entries.forEach(function (entry) {
+      if (!entry.isIntersecting) {
+        return;
+      }
+      var step = Number(entry.target.getAttribute('data-reveal-step') || 0);
+      entry.target.style.setProperty('--reveal-delay', String(step * REVEAL_STAGGER_MS));
+      entry.target.classList.add('is-in');
+      revealObserver.unobserve(entry.target);
+    });
+  }, { rootMargin: '0px 0px -12% 0px', threshold: 0.12 });
+
+  /** @param {ParentNode} [scope] */
+  function observeReveals(scope) {
+    var targets = (scope || document).querySelectorAll('.reveal:not(.is-in)');
+    Array.prototype.forEach.call(targets, function (target) {
+      revealObserver.observe(target);
+    });
+  }
+
+  /**
+   * Run a callback once, after the document has finished loading.
+   *
+   * Images added to the page before the load event are fetched straight away
+   * whatever their `loading` attribute says, so rendering the grids earlier
+   * would pull all 51 product photos down on first paint. Both grids sit below
+   * the fold, so waiting costs the visitor nothing.
+   *
+   * The timeout keeps the catalog from being held hostage by one slow asset:
+   * whichever of the two fires first renders it, and the other becomes a no-op.
+   *
+   * @param {() => void} callback
+   */
+  function afterLoad(callback) {
+    var done = false;
+    function run() {
+      if (!done) {
+        done = true;
+        callback();
+      }
+    }
+
+    if (document.readyState === 'complete') {
+      run();
+      return;
+    }
+    window.addEventListener('load', run, { once: true });
+    window.setTimeout(run, LOAD_FALLBACK_MS);
+  }
+
+  // ---------------------------------------------------------------- counters
+
+  /** @param {HTMLElement} node */
+  function runCounter(node) {
+    var target = Number(node.getAttribute('data-count-to'));
+    if (!Number.isFinite(target)) {
+      throw new Error('DEKMY: data-count-to must be a number');
+    }
+
+    if (reduceMotion.matches) {
+      node.textContent = String(target);
+      return;
+    }
+
+    var started = 0;
+    function frame(timestamp) {
+      if (!started) {
+        started = timestamp;
+      }
+      var progress = Math.min(1, (timestamp - started) / COUNTER_DURATION_MS);
+      var eased = 1 - Math.pow(1 - progress, 3);
+      node.textContent = String(Math.round(target * eased));
+      if (progress < 1) {
+        window.requestAnimationFrame(frame);
+      }
+    }
+    window.requestAnimationFrame(frame);
+  }
+
+  /**
+   * Fill each hero counter's target from the catalog it reports on.
+   *
+   * The final figure is written immediately as well: if the count-up never runs
+   * — no IntersectionObserver callback, a zero-height viewport — the stat still
+   * shows the real number instead of a stuck zero.
+   *
+   * @throws {Error} when a counter names a collection that does not exist.
+   */
+  function seedCounterTargets() {
+    var counters = document.querySelectorAll('[data-count-source]');
+    Array.prototype.forEach.call(counters, function (counter) {
+      var source = counter.getAttribute('data-count-source');
+      var collection = catalog[source];
+      if (!Array.isArray(collection)) {
+        throw new Error('DEKMY: data-count-source "' + source + '" is not a catalog collection');
+      }
+      counter.setAttribute('data-count-to', String(collection.length));
+      counter.textContent = String(collection.length);
+    });
+  }
+
+  function bindCounters() {
+    var counters = document.querySelectorAll('[data-count-to]');
+    var observer = new IntersectionObserver(function (entries) {
+      entries.forEach(function (entry) {
+        if (entry.isIntersecting) {
+          runCounter(/** @type {HTMLElement} */ (entry.target));
+          observer.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.4 });
+
+    Array.prototype.forEach.call(counters, function (counter) {
+      observer.observe(counter);
+    });
+  }
+
+  // ---------------------------------------------------------------- slide pairs
+
+  /**
+   * Drive the `--slide` custom property of stacked image pairs from scroll
+   * position, so the back photo slides out from behind the front one as the
+   * block travels through the viewport.
+   */
+  function bindSlidePairs() {
+    var pairs = Array.prototype.slice.call(document.querySelectorAll('[data-slide-pair]'));
+    if (!pairs.length || reduceMotion.matches) {
+      return;
+    }
+
+    var active = [];
+    var ticking = false;
+
+    function update() {
+      ticking = false;
+      var viewportHeight = window.innerHeight;
+      active.forEach(function (pair) {
+        var box = pair.getBoundingClientRect();
+        // 0 when the block's top edge reaches the bottom of the viewport,
+        // 1 once it has travelled 55 % of the viewport height upward.
+        var travelled = viewportHeight - box.top;
+        var progress = Math.max(0, Math.min(1, travelled / (viewportHeight * 0.85)));
+        var back = pair.querySelector('[data-slide-back]');
+        if (back) {
+          back.style.setProperty('--slide', progress.toFixed(3));
+        }
+      });
+    }
+
+    function requestUpdate() {
+      if (!ticking) {
+        ticking = true;
+        window.requestAnimationFrame(update);
+      }
+    }
+
+    var visibility = new IntersectionObserver(function (entries) {
+      entries.forEach(function (entry) {
+        var index = active.indexOf(entry.target);
+        if (entry.isIntersecting && index === -1) {
+          active.push(entry.target);
+        } else if (!entry.isIntersecting && index !== -1) {
+          active.splice(index, 1);
+        }
+      });
+      requestUpdate();
+    }, { rootMargin: '20% 0px 20% 0px' });
+
+    pairs.forEach(function (pair) { visibility.observe(pair); });
+
+    window.addEventListener('scroll', requestUpdate, { passive: true });
+    window.addEventListener('resize', requestUpdate, { passive: true });
+    requestUpdate();
+  }
+
+  // ---------------------------------------------------------------- chrome
+
+  function bindHeader() {
+    function sync() {
+      var scrolled = window.scrollY > STUCK_AFTER_PX;
+      nodes.header.classList.toggle('is-stuck', scrolled);
+      nodes.toTop.classList.toggle('is-visible', window.scrollY > TOP_BUTTON_AFTER_PX);
+    }
+    window.addEventListener('scroll', sync, { passive: true });
+    sync();
+
+    nodes.navToggle.addEventListener('click', function () {
+      var open = nodes.nav.classList.toggle('is-open');
+      nodes.navToggle.setAttribute('aria-expanded', String(open));
+      nodes.navToggle.setAttribute('aria-label', t(open ? 'nav.close' : 'nav.menu'));
+    });
+
+    nodes.nav.addEventListener('click', function (event) {
+      if (/** @type {HTMLElement} */ (event.target).closest('a')) {
+        nodes.nav.classList.remove('is-open');
+        nodes.navToggle.setAttribute('aria-expanded', 'false');
+        nodes.navToggle.setAttribute('aria-label', t('nav.menu'));
+      }
+    });
+
+    nodes.toTop.addEventListener('click', function () {
+      window.scrollTo({
+        top: 0,
+        behavior: reduceMotion.matches ? 'auto' : 'smooth',
+      });
+    });
+  }
+
+  function bindActiveNav() {
+    var links = Array.prototype.slice.call(document.querySelectorAll('.site-nav__link'));
+    var sections = links
+      .map(function (link) { return document.querySelector(link.getAttribute('href')); })
+      .filter(Boolean);
+
+    var observer = new IntersectionObserver(function (entries) {
+      entries.forEach(function (entry) {
+        if (!entry.isIntersecting) {
+          return;
+        }
+        links.forEach(function (link) {
+          link.classList.toggle('is-active', link.getAttribute('href') === '#' + entry.target.id);
+        });
+      });
+    }, { rootMargin: '-45% 0px -50% 0px' });
+
+    sections.forEach(function (section) { observer.observe(section); });
+  }
+
+  function bindLanguageSwitch() {
+    var buttons = document.querySelectorAll('[data-lang-choice]');
+    Array.prototype.forEach.call(buttons, function (button) {
+      button.addEventListener('click', function () {
+        setLanguage(/** @type {LanguageCode} */ (button.getAttribute('data-lang-choice')));
+      });
+    });
+  }
+
+  // ---------------------------------------------------------------- boot
+
+  nodes.footerYear.textContent = String(new Date().getFullYear());
+
+  seedCounterTargets();
+  applyTranslations();
+  renderBrands();
+  renderFilters();
+
+  bindFilters();
+  bindLightbox();
+  bindLanguageSwitch();
+  bindHeader();
+  bindActiveNav();
+  bindCounters();
+  bindSlidePairs();
+  observeReveals();
+
+  // The two image grids render last so their lazy loading actually applies.
+  afterLoad(function () {
+    renderCategories();
+    renderProducts();
+  });
+}());

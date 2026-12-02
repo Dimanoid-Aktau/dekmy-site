@@ -1,0 +1,460 @@
+<!DOCTYPE html>
+<html lang="ru" data-lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title data-i18n="meta.title">DEKMY — молочная продукция из Актау</title>
+<meta name="description" data-i18n-attr="content" data-i18n="meta.description" content="DEKMY — кефир, айран, сметана, творог, йогурт и курт собственного производства. Более 50 позиций в каталоге. Актау, Казахстан.">
+<meta name="theme-color" content="#183888">
+
+<meta property="og:type" content="website">
+<meta property="og:title" data-i18n-attr="content" data-i18n="meta.title" content="DEKMY — молочная продукция из Актау">
+<meta property="og:description" data-i18n-attr="content" data-i18n="meta.description" content="DEKMY — кефир, айран, сметана, творог, йогурт и курт собственного производства.">
+<meta property="og:image" content="assets/img/og.jpg">
+
+<link rel="icon" href="assets/img/logo.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="assets/img/logo.png">
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@600;700;800;900&family=Inter:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="assets/css/main.css">
+</head>
+
+<body>
+<a class="skip-link" href="#main">К основному содержанию</a>
+
+<header class="site-header" id="siteHeader">
+  <div class="shell site-header__inner">
+    <a class="brand" href="#top" aria-label="DEKMY">
+      <img class="brand__mark" src="assets/img/logo.svg" width="150" height="77"
+           data-i18n-attr="alt" data-i18n="a11y.logoAlt" alt="DEKMY — логотип">
+    </a>
+
+    <nav class="site-nav" id="siteNav" aria-label="Основная навигация">
+      <ul class="site-nav__list">
+        <li><a class="site-nav__link" href="#about" data-i18n="nav.about">О компании</a></li>
+        <li><a class="site-nav__link" href="#categories" data-i18n="nav.categories">Продукция</a></li>
+        <li><a class="site-nav__link" href="#catalog" data-i18n="nav.catalog">Каталог</a></li>
+        <li><a class="site-nav__link" href="#quality" data-i18n="nav.quality">Качество</a></li>
+        <li><a class="site-nav__link" href="#brands" data-i18n="nav.brands">Бренды</a></li>
+        <li><a class="site-nav__link" href="#contacts" data-i18n="nav.contacts">Контакты</a></li>
+      </ul>
+    </nav>
+
+    <div class="site-header__actions">
+      <div class="lang-switch" role="group" data-i18n-attr="aria-label" data-i18n="lang.label" aria-label="Язык сайта">
+        <button class="lang-switch__btn" type="button" data-lang-choice="ru" aria-pressed="true">
+          <span data-i18n="lang.ru">Рус</span>
+        </button>
+        <button class="lang-switch__btn" type="button" data-lang-choice="kk" aria-pressed="false">
+          <span data-i18n="lang.kk">Қаз</span>
+        </button>
+      </div>
+
+      <a class="site-header__phone" href="tel:+77292501328">
+        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2a1 1 0 0 1 1-.25 11.4 11.4 0 0 0 3.6.58 1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.46.57 3.6a1 1 0 0 1-.25 1z"/></svg>
+        <span>+7 (7292) 50-13-28</span>
+      </a>
+
+      <button class="burger" type="button" id="navToggle" aria-expanded="false" aria-controls="siteNav"
+              data-i18n-attr="aria-label" data-i18n="nav.menu" aria-label="Меню">
+        <span class="burger__bar"></span>
+        <span class="burger__bar"></span>
+        <span class="burger__bar"></span>
+      </button>
+    </div>
+  </div>
+</header>
+
+<main id="main">
+  <span id="top"></span>
+
+  <!-- ───────────────────────── hero ───────────────────────── -->
+  <section class="hero" aria-labelledby="heroTitle">
+    <div class="hero__glow" aria-hidden="true"></div>
+
+    <div class="shell hero__inner">
+      <div class="hero__copy">
+        <p class="eyebrow eyebrow--light reveal" data-i18n="hero.eyebrow">Millina Food Production Company</p>
+        <h1 class="hero__title reveal" id="heroTitle" data-i18n="hero.title">Вкусно и полезно</h1>
+        <p class="hero__lead reveal" data-i18n="hero.lead">
+          Молочная продукция DEKMY: кефир и айран, сметана, творог, живые йогурты и традиционный
+          курт. Собственное производство в Актау — более 50 позиций в каталоге.
+        </p>
+
+        <div class="hero__actions reveal">
+          <a class="btn btn--accent" href="#catalog" data-i18n="hero.ctaCatalog">Смотреть каталог</a>
+          <a class="btn btn--ghost" href="#contacts" data-i18n="hero.ctaContact">Связаться с нами</a>
+        </div>
+
+        <!-- Counter targets are filled from the catalog at runtime, so the
+             figures cannot drift from the number of products on the page. -->
+        <dl class="hero__stats reveal">
+          <div class="hero__stat">
+            <dt class="hero__statValue" data-count-source="products">0</dt>
+            <dd class="hero__statLabel" data-i18n="hero.statPositions">позиций в каталоге</dd>
+          </div>
+          <div class="hero__stat">
+            <dt class="hero__statValue" data-count-source="categories">0</dt>
+            <dd class="hero__statLabel" data-i18n="hero.statCategories">категории продукции</dd>
+          </div>
+          <div class="hero__stat">
+            <dt class="hero__statValue" data-count-source="brands">0</dt>
+            <dd class="hero__statLabel" data-i18n="hero.statBrands">бренда холдинга</dd>
+          </div>
+        </dl>
+      </div>
+
+      <!-- Two stacked photos: the back card slides out from behind on scroll. -->
+      <div class="hero__media" data-slide-pair>
+        <img class="hero__card hero__card--back" data-slide-back
+             src="assets/img/hero/card-b.webp" width="900" height="1300" alt="" aria-hidden="true" loading="eager" decoding="async">
+        <img class="hero__card hero__card--front"
+             src="assets/img/hero/card-a.webp" width="900" height="1300"
+             alt="Живой йогурт DEKMY в стаканах по 300 г" loading="eager" decoding="async" fetchpriority="high">
+      </div>
+    </div>
+
+    <a class="hero__scroll" href="#about">
+      <span data-i18n="hero.scroll">Листайте вниз</span>
+      <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 16.5 5.5 10l1.4-1.4L12 13.7l5.1-5.1L18.5 10z"/></svg>
+    </a>
+
+    <div class="wave wave--down" aria-hidden="true">
+      <svg viewBox="0 0 1440 130" preserveAspectRatio="none" focusable="false">
+        <path class="wave__back"  d="M0,56 C210,112 430,6 720,48 C1010,90 1230,14 1440,52 L1440,130 L0,130 Z"></path>
+        <path class="wave__front" d="M0,86 C190,38 410,122 720,80 C1030,38 1250,112 1440,72 L1440,130 L0,130 Z"></path>
+      </svg>
+    </div>
+  </section>
+
+  <!-- ───────────────────────── about ───────────────────────── -->
+  <section class="section section--light" id="about" aria-labelledby="aboutTitle">
+    <div class="shell">
+      <header class="sectionHead">
+        <p class="eyebrow reveal" data-i18n="about.eyebrow">О компании</p>
+        <h2 class="sectionHead__title reveal" id="aboutTitle" data-i18n="about.title">
+          Молочный вкус, который знают в Казахстане
+        </h2>
+        <p class="sectionHead__lead reveal" data-i18n="about.lead">
+          Мы производим кисломолочную продукцию в Актау и поставляем её по всему Казахстану.
+        </p>
+      </header>
+
+      <ul class="pillars">
+        <li class="pillar reveal" data-reveal-step="0">
+          <span class="pillar__num" aria-hidden="true">01</span>
+          <span class="pillar__icon" aria-hidden="true">
+            <svg viewBox="0 0 48 48" focusable="false"><path d="M10 18h28l-2.4 22a4 4 0 0 1-4 3.6H16.4a4 4 0 0 1-4-3.6zM18 18V9a6 6 0 0 1 12 0v9"/><path d="M19 27v8M29 27v8"/></svg>
+          </span>
+          <h3 class="pillar__title" data-i18n="about.point1Title">Широкий ассортимент</h3>
+          <p class="pillar__text" data-i18n="about.point1Text">
+            Более пятидесяти позиций: от кефира 0,28 л до сметаны 2,5 кг.
+          </p>
+        </li>
+
+        <li class="pillar reveal" data-reveal-step="1">
+          <span class="pillar__num" aria-hidden="true">02</span>
+          <span class="pillar__icon" aria-hidden="true">
+            <svg viewBox="0 0 48 48" focusable="false"><path d="M24 4 7 11v13c0 11 7.3 18.6 17 21 9.7-2.4 17-10 17-21V11z"/><path d="m17 24 5 5 10-10"/></svg>
+          </span>
+          <h3 class="pillar__title" data-i18n="about.point2Title">Контроль качества</h3>
+          <p class="pillar__text" data-i18n="about.point2Text">
+            Входной контроль сырья и проверка на каждом этапе производства.
+          </p>
+        </li>
+
+        <li class="pillar reveal" data-reveal-step="2">
+          <span class="pillar__num" aria-hidden="true">03</span>
+          <span class="pillar__icon" aria-hidden="true">
+            <svg viewBox="0 0 48 48" focusable="false"><path d="M4 40h40M9 40V22l15-12 15 12v18"/><path d="M19 40V29h10v11"/></svg>
+          </span>
+          <h3 class="pillar__title" data-i18n="about.point3Title">Сохранение традиций</h3>
+          <p class="pillar__text" data-i18n="about.point3Text">
+            Айран, қатық и құрт делаем по традиционным рецептам.
+          </p>
+        </li>
+
+        <li class="pillar reveal" data-reveal-step="3">
+          <span class="pillar__num" aria-hidden="true">04</span>
+          <span class="pillar__icon" aria-hidden="true">
+            <svg viewBox="0 0 48 48" focusable="false"><path d="M4 26h8l5-5 8 8 6-6h13"/><path d="M30 13h14v14"/></svg>
+          </span>
+          <h3 class="pillar__title" data-i18n="about.point4Title">Прямые поставки</h3>
+          <p class="pillar__text" data-i18n="about.point4Text">
+            Работаем с сетями и дистрибьюторами напрямую, без посредников.
+          </p>
+        </li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- ───────────────────────── categories ───────────────────────── -->
+  <section class="section section--tint" id="categories" aria-labelledby="categoriesTitle">
+    <div class="shell">
+      <header class="sectionHead">
+        <p class="eyebrow reveal" data-i18n="categories.eyebrow">Продукция</p>
+        <h2 class="sectionHead__title reveal" id="categoriesTitle" data-i18n="categories.title">
+          Семь категорий продукции
+        </h2>
+        <p class="sectionHead__lead reveal" data-i18n="categories.lead">
+          Каждая группа — отдельное направление производства.
+        </p>
+      </header>
+
+      <ul class="catGrid" id="categoryGrid"></ul>
+    </div>
+  </section>
+
+  <!-- ───────────────────────── catalog ───────────────────────── -->
+  <section class="section section--light section--waved" id="catalog" aria-labelledby="catalogTitle">
+    <div class="shell">
+      <header class="sectionHead">
+        <p class="eyebrow reveal" data-i18n="catalog.eyebrow">Каталог</p>
+        <h2 class="sectionHead__title reveal" id="catalogTitle" data-i18n="catalog.title">Вся продукция</h2>
+        <p class="sectionHead__lead reveal" data-i18n="catalog.lead">
+          Отфильтруйте каталог по категории или бренду.
+        </p>
+      </header>
+
+      <div class="filters reveal">
+        <div class="filters__row">
+          <span class="filters__label" id="filterCategoryLabel" data-i18n="catalog.filterCategory">Категория</span>
+          <div class="chips" id="categoryFilters" role="group" aria-labelledby="filterCategoryLabel"></div>
+        </div>
+        <div class="filters__row">
+          <span class="filters__label" id="filterBrandLabel" data-i18n="catalog.filterBrand">Бренд</span>
+          <div class="chips" id="brandFilters" role="group" aria-labelledby="filterBrandLabel"></div>
+        </div>
+      </div>
+
+      <p class="catalog__count reveal">
+        <span data-i18n="catalog.found">Найдено позиций:</span>
+        <strong id="catalogCount"></strong>
+      </p>
+
+      <ul class="prodGrid" id="productGrid"></ul>
+
+      <p class="catalog__empty" id="catalogEmpty" hidden>
+        <span data-i18n="catalog.empty">По выбранным фильтрам ничего не найдено.</span>
+        <button class="btn btn--accent btn--sm" type="button" id="catalogReset" data-i18n="catalog.reset">
+          Сбросить фильтры
+        </button>
+      </p>
+    </div>
+
+    <div class="wave wave--up wave--toNavy" aria-hidden="true">
+      <svg viewBox="0 0 1440 130" preserveAspectRatio="none" focusable="false">
+        <path class="wave__back"  d="M0,56 C210,112 430,6 720,48 C1010,90 1230,14 1440,52 L1440,130 L0,130 Z"></path>
+        <path class="wave__front" d="M0,86 C190,38 410,122 720,80 C1030,38 1250,112 1440,72 L1440,130 L0,130 Z"></path>
+      </svg>
+    </div>
+  </section>
+
+  <!-- ───────────────────────── quality ───────────────────────── -->
+  <section class="section section--navy" id="quality" aria-labelledby="qualityTitle">
+    <div class="shell quality__inner">
+      <div class="quality__copy">
+        <p class="eyebrow eyebrow--light reveal" data-i18n="quality.eyebrow">Качество</p>
+        <h2 class="sectionHead__title sectionHead__title--light reveal" id="qualityTitle" data-i18n="quality.title">
+          Контроль на каждом этапе
+        </h2>
+        <p class="sectionHead__lead sectionHead__lead--light reveal" data-i18n="quality.lead">
+          Производство работает по принципу прослеживаемости.
+        </p>
+
+        <ol class="steps">
+          <li class="step reveal" data-reveal-step="0">
+            <h3 class="step__title" data-i18n="quality.step1Title">Приёмка молока</h3>
+            <p class="step__text" data-i18n="quality.step1Text">Проверка кислотности, жирности и плотности.</p>
+          </li>
+          <li class="step reveal" data-reveal-step="1">
+            <h3 class="step__title" data-i18n="quality.step2Title">Пастеризация</h3>
+            <p class="step__text" data-i18n="quality.step2Text">Щадящий температурный режим.</p>
+          </li>
+          <li class="step reveal" data-reveal-step="2">
+            <h3 class="step__title" data-i18n="quality.step3Title">Закваска</h3>
+            <p class="step__text" data-i18n="quality.step3Text">Живые культуры по рецептуре.</p>
+          </li>
+          <li class="step reveal" data-reveal-step="3">
+            <h3 class="step__title" data-i18n="quality.step4Title">Упаковка</h3>
+            <p class="step__text" data-i18n="quality.step4Text">Автоматическая фасовка и маркировка.</p>
+          </li>
+        </ol>
+      </div>
+
+      <!-- Decorative: the four stages it marks are already in the list above,
+           so it is hidden from assistive technology rather than duplicated. -->
+      <figure class="quality__visual reveal" aria-hidden="true">
+        <svg class="qualityRing" viewBox="0 0 400 400" focusable="false" role="presentation">
+          <defs>
+            <radialGradient id="qrGlow" cx="50%" cy="46%" r="54%">
+              <stop offset="0%" stop-color="#8fa6e0" stop-opacity=".5"></stop>
+              <stop offset="100%" stop-color="#8fa6e0" stop-opacity="0"></stop>
+            </radialGradient>
+            <linearGradient id="qrDrop" x1="30%" y1="0%" x2="72%" y2="100%">
+              <stop offset="0%" stop-color="#ffffff"></stop>
+              <stop offset="55%" stop-color="#f2f6ff"></stop>
+              <stop offset="100%" stop-color="#cfdcf6"></stop>
+            </linearGradient>
+          </defs>
+
+          <circle class="qualityRing__glow" cx="200" cy="192" r="196" fill="url(#qrGlow)"></circle>
+
+          <circle class="qualityRing__track" cx="200" cy="200" r="150"></circle>
+          <circle class="qualityRing__progress" cx="200" cy="200" r="150"></circle>
+          <circle class="qualityRing__inner" cx="200" cy="200" r="112"></circle>
+
+          <path class="qualityRing__drop" fill="url(#qrDrop)"
+                d="M200 128 C234 176 256 197 256 230 A56 56 0 1 1 144 230 C144 197 166 176 200 128 Z"></path>
+          <ellipse class="qualityRing__shine" cx="177" cy="229" rx="12" ry="19"></ellipse>
+
+          <g class="qualityRing__node" style="--node: 0">
+            <circle cx="200" cy="50" r="27"></circle><text x="200" y="50">01</text>
+          </g>
+          <g class="qualityRing__node" style="--node: 1">
+            <circle cx="350" cy="200" r="27"></circle><text x="350" y="200">02</text>
+          </g>
+          <g class="qualityRing__node" style="--node: 2">
+            <circle cx="200" cy="350" r="27"></circle><text x="200" y="350">03</text>
+          </g>
+          <g class="qualityRing__node" style="--node: 3">
+            <circle cx="50" cy="200" r="27"></circle><text x="50" y="200">04</text>
+          </g>
+        </svg>
+      </figure>
+    </div>
+
+    <div class="wave wave--up wave--fromNavy" aria-hidden="true">
+      <svg viewBox="0 0 1440 130" preserveAspectRatio="none" focusable="false">
+        <path class="wave__back"  d="M0,56 C210,112 430,6 720,48 C1010,90 1230,14 1440,52 L1440,130 L0,130 Z"></path>
+        <path class="wave__front" d="M0,86 C190,38 410,122 720,80 C1030,38 1250,112 1440,72 L1440,130 L0,130 Z"></path>
+      </svg>
+    </div>
+  </section>
+
+  <!-- ───────────────────────── brands ───────────────────────── -->
+  <section class="section section--tint" id="brands" aria-labelledby="brandsTitle">
+    <div class="shell">
+      <header class="sectionHead">
+        <p class="eyebrow reveal" data-i18n="brands.eyebrow">Бренды</p>
+        <h2 class="sectionHead__title reveal" id="brandsTitle" data-i18n="brands.title">
+          Четыре бренда одного производства
+        </h2>
+        <p class="sectionHead__lead reveal" data-i18n="brands.lead">
+          Помимо DEKMY компания выпускает продукцию под брендами «Лёгкое утро», Millo и ULINO.
+        </p>
+      </header>
+
+      <ul class="brandGrid" id="brandGrid"></ul>
+    </div>
+  </section>
+
+  <!-- ───────────────────────── contacts ───────────────────────── -->
+  <section class="section section--light" id="contacts" aria-labelledby="contactsTitle">
+    <div class="shell">
+      <header class="sectionHead">
+        <p class="eyebrow reveal" data-i18n="contacts.eyebrow">Контакты</p>
+        <h2 class="sectionHead__title reveal" id="contactsTitle" data-i18n="contacts.title">Свяжитесь с нами</h2>
+        <p class="sectionHead__lead reveal" data-i18n="contacts.lead">
+          Ответим по ассортименту, условиям поставки и оптовым ценам.
+        </p>
+      </header>
+
+      <div class="contacts">
+        <dl class="contacts__list reveal">
+          <div class="contacts__item">
+            <dt data-i18n="contacts.companyLabel">Юридическое лицо</dt>
+            <dd data-i18n="contacts.companyValue">ТОО «Millina Food Production Company Ltd»</dd>
+          </div>
+          <div class="contacts__item">
+            <dt data-i18n="contacts.addressLabel">Адрес производства</dt>
+            <dd>
+              <span data-i18n="contacts.addressValue">
+                Республика Казахстан, Мангистауская область, 130001, г. Актау, промзона № 4, здание № 63/5
+              </span>
+              <a class="contacts__link"
+                 href="https://yandex.kz/maps/?text=Актау%20промзона%204%20здание%2063%2F5"
+                 target="_blank" rel="noopener noreferrer" data-i18n="contacts.mapLink">Открыть на карте</a>
+            </dd>
+          </div>
+          <div class="contacts__item">
+            <dt data-i18n="contacts.phoneLabel">Телефон и факс</dt>
+            <dd>
+              <a class="contacts__link" href="tel:+77292501328">+7 (7292) 50-13-28</a>
+              <a class="contacts__link" href="tel:+77292571439">+7 (7292) 57-14-39</a>
+            </dd>
+          </div>
+          <div class="contacts__item">
+            <dt data-i18n="contacts.catalogLabel">Каталог продукции</dt>
+            <dd>
+              <a class="contacts__link" href="assets/catalog-dekmy.pdf" download
+                 data-i18n="contacts.catalogValue">Скачать PDF-каталог</a>
+            </dd>
+          </div>
+        </dl>
+
+        <figure class="contacts__media reveal">
+          <!-- Yandex map widget: no API key, and it resolves the production
+               address itself, so no coordinates are hard-coded here. -->
+          <iframe class="contacts__map"
+                  src="https://yandex.kz/map-widget/v1/?text=%D0%90%D0%BA%D1%82%D0%B0%D1%83%2C%20%D0%BF%D1%80%D0%BE%D0%BC%D0%B7%D0%BE%D0%BD%D0%B0%204%2C%20%D0%B7%D0%B4%D0%B0%D0%BD%D0%B8%D0%B5%2063%2F5&amp;z=16&amp;lang=ru_RU"
+                  data-i18n-attr="title" data-i18n="contacts.mapTitle"
+                  title="Карта: производство DEKMY в Актау"
+                  loading="lazy" allowfullscreen></iframe>
+        </figure>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <div class="shell site-footer__inner">
+    <div class="site-footer__brand">
+      <img src="assets/img/logo.svg" width="130" height="66"
+           data-i18n-attr="alt" data-i18n="a11y.logoAlt" alt="DEKMY — логотип">
+      <p class="site-footer__tagline" data-i18n="footer.tagline">Вкусно и полезно</p>
+    </div>
+
+    <nav class="site-footer__nav" aria-label="Навигация в подвале">
+      <a href="#about" data-i18n="nav.about">О компании</a>
+      <a href="#catalog" data-i18n="nav.catalog">Каталог</a>
+      <a href="#quality" data-i18n="nav.quality">Качество</a>
+      <a href="#contacts" data-i18n="nav.contacts">Контакты</a>
+    </nav>
+
+    <div class="site-footer__legal">
+      <p>© <span id="footerYear">2026</span> ТОО «Millina Food Production Company Ltd». <span data-i18n="footer.rights">Все права защищены.</span></p>
+      <p class="site-footer__note" data-i18n="footer.madeNote">
+        Фотографии и состав ассортимента — из официального каталога продукции.
+      </p>
+    </div>
+  </div>
+</footer>
+
+<button class="toTop" type="button" id="toTop"
+        data-i18n-attr="aria-label" data-i18n="a11y.toTop" aria-label="Наверх">
+  <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m12 7.5 6.5 6.5-1.4 1.4L12 10.3l-5.1 5.1L5.5 14z"/></svg>
+</button>
+
+<dialog class="lightbox" id="lightbox" aria-labelledby="lightboxTitle">
+  <button class="lightbox__close" type="button" id="lightboxClose"
+          data-i18n-attr="aria-label" data-i18n="a11y.closeDialog" aria-label="Закрыть">
+    <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M18.3 7.1 16.9 5.7 12 10.6 7.1 5.7 5.7 7.1l4.9 4.9-4.9 4.9 1.4 1.4 4.9-4.9 4.9 4.9 1.4-1.4-4.9-4.9z"/></svg>
+  </button>
+  <figure class="lightbox__figure">
+    <!-- src and alt are set when a product is opened; an empty src would make
+         the browser request the page itself. -->
+    <img class="lightbox__img" id="lightboxImg" alt="" width="1280" height="1849" decoding="async">
+    <figcaption class="lightbox__caption">
+      <h2 class="lightbox__title" id="lightboxTitle"></h2>
+      <p class="lightbox__meta" id="lightboxMeta"></p>
+    </figcaption>
+  </figure>
+</dialog>
+
+<script src="assets/js/data.js"></script>
+<script src="assets/js/app.js"></script>
+</body>
+</html>
