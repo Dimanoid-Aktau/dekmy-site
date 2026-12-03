@@ -734,8 +734,12 @@ a { color: inherit; text-decoration: none; }
     --split-extra: clamp(1.5rem, 3vw, 2.75rem);
     /* One track per card, each the width a card has in a full row, so the
        two brands keep that width and the row is centred on what is left
-       over -- the range is four products wide and the row may be six. */
-    --split-card: calc((100% - (var(--prod-cols) - 1) * var(--prod-gap)) / var(--prod-cols));
+       over -- the range is four products wide and the row may be six.
+       Где строка шире, чем помещается колонок (на планшете --prod-cols: 3,
+       а в строке 4 карточки), делим на число карточек строки — иначе ряд
+       вылезал за экран. */
+    --split-cols: max(var(--prod-cols), var(--row-cards));
+    --split-card: calc((100% - (var(--split-cols) - 1) * var(--prod-gap)) / var(--split-cols));
     grid-template-columns: repeat(var(--row-cards), var(--split-card));
     grid-template-rows: auto auto;
     justify-content: center;
