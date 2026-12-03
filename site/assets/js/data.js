@@ -510,7 +510,6 @@ window.DEKMY.strings = {
 
     'footer.tagline': 'Вкусно и полезно',
     'footer.rights': 'Все права защищены.',
-    'footer.madeNote': 'Фотографии и состав ассортимента — из официального каталога продукции.',
 
     'a11y.logoAlt': 'DEKMY — логотип',
     'a11y.closeDialog': 'Закрыть',
@@ -631,7 +630,6 @@ window.DEKMY.strings = {
 
     'footer.tagline': 'Дәмді әрі пайдалы',
     'footer.rights': 'Барлық құқықтар қорғалған.',
-    'footer.madeNote': 'Фотосуреттер мен ассортимент құрамы — ресми өнімдер каталогынан.',
 
     'a11y.logoAlt': 'DEKMY — логотип',
     'a11y.closeDialog': 'Жабу',
