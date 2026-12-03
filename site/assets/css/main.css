@@ -10,6 +10,10 @@
   --navy-deep:   #0e2456;
   --navy-700:    #1f47a8;
   --navy-300:    #7e97d8;
+  /* --navy-300 reaches only 2.9:1 on --navy-700, so text over the navy
+     sections uses this lighter tone (4.9:1 there, 8.8:1 on --navy-deep).
+     --navy-300 stays for borders, which carry no text. */
+  --on-navy-soft: #b9c7ea;
   --red:         #e31e24;
   --red-dark:    #bf161b;
   /* Brand red reaches only 4.22:1 on --tint, below AA for small text, so small
@@ -78,9 +82,14 @@ button { font: inherit; color: inherit; }
 
 a { color: inherit; text-decoration: none; }
 
+/* Brand red reaches 1.8:1 on --navy-700, so a red-only ring is invisible on
+   the navy sections, where most of the keyboard entry points live. The white
+   line carries the indicator there (10.7:1) and the red halo carries it on the
+   light sections (4.7:1), so one of the two always clears the 3:1 of SC 2.4.13. */
 :focus-visible {
-  outline: 3px solid var(--red);
-  outline-offset: 3px;
+  outline: 3px solid var(--white);
+  outline-offset: 2px;
+  box-shadow: 0 0 0 6px var(--red);
   border-radius: 4px;
 }
 
@@ -131,7 +140,7 @@ a { color: inherit; text-decoration: none; }
   text-transform: uppercase;
   color: var(--red-text);
 }
-.eyebrow--light { color: var(--navy-300); }
+.eyebrow--light { color: var(--on-navy-soft); }
 
 .sectionHead { max-width: 64ch; margin-bottom: clamp(2.5rem, 5vw, 4rem); }
 .sectionHead__title {
@@ -215,6 +224,7 @@ a { color: inherit; text-decoration: none; }
   font-weight: 600;
   color: var(--white);
   padding-block: .4rem;
+  white-space: nowrap;
 }
 .site-nav__link::after {
   content: '';
@@ -625,6 +635,13 @@ a { color: inherit; text-decoration: none; }
   background: transparent;
   cursor: zoom-in;
 }
+.prodCard__zoom:focus-visible {
+  /* .prodCard__media clips everything outside it, which hid this button's ring
+     entirely. Drawn inside, with a white band so it reads on dark photos. */
+  outline: 3px solid var(--red);
+  outline-offset: -8px;
+  box-shadow: inset 0 0 0 5px var(--white);
+}
 .prodCard__zoom span {
   position: absolute;
   width: 1px; height: 1px;
@@ -673,7 +690,9 @@ a { color: inherit; text-decoration: none; }
   font-family: var(--font-display);
   font-size: 1.1rem;
   font-weight: 800;
-  color: var(--navy-300);
+  /* The card's rgba(255,255,255,.14) fill lifts the navy behind this number,
+     so a blue tone cannot reach 4.5:1 here; white at .86 does. */
+  color: rgba(255, 255, 255, .86);
 }
 .step__title { font-size: 1.08rem; font-weight: 700; }
 .step__text { margin-top: .25rem; font-size: .92rem; color: rgba(255, 255, 255, .76); }
@@ -964,6 +983,18 @@ a { color: inherit; text-decoration: none; }
   .quality__visual { max-width: 420px; margin-inline: auto; }
   .site-footer__inner { grid-template-columns: minmax(0, 1fr); }
   .site-footer__legal { text-align: left; }
+
+  /* Between the burger breakpoint and the full header the six labels, the
+     language pair and the printed number no longer fit on one line: the
+     longest label used to wrap onto a second row and push the header out of
+     shape. The number keeps its icon, which is the same tel: link. */
+  .site-nav__list { gap: clamp(.65rem, 1.5vw, 1.1rem); }
+  .site-header__phone span { display: none; }
+  .site-header__phone {
+    padding: .55rem;
+    border-radius: var(--r-sm);
+    background: rgba(255, 255, 255, .16);
+  }
 }
 
 @media (max-width: 900px) {
