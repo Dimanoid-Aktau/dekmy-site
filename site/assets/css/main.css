@@ -286,7 +286,8 @@ a { color: inherit; text-decoration: none; }
   color: var(--white);
   white-space: nowrap;
 }
-.site-header__mail svg { width: 18px; height: 18px; fill: currentColor; }
+/* flex: none — иначе в плотном ряду шапки иконку сжимает до нулевой ширины. */
+.site-header__mail svg { flex: none; width: 18px; height: 18px; fill: currentColor; }
 
 .burger {
   display: none;
