@@ -1049,7 +1049,12 @@ a { color: inherit; text-decoration: none; }
    shell is capped at exactly that so the cards do not grow instead:
    6 x 269px card + 5 x 28px gap + 2 x 40px gutter = 1834px. */
 @media (min-width: 1834px) {
-  #catalog > .shell { max-width: 1834px; }
+  /* The header widens with it so the logo starts on the first card's left
+     edge and the phone ends on the sixth card's right edge; both sit inside
+     the same gutter. The nav keeps its margin-left: auto and so stays where
+     the row puts it. */
+  #catalog > .shell,
+  .site-header__inner { max-width: 1834px; }
   .prodGrid { --prod-cols: 6; }
 }
 
