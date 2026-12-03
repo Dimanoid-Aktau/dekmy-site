@@ -45,6 +45,9 @@
 
   --ease: cubic-bezier(.22, .7, .3, 1);
   --header-h: 84px;
+  /* Height of the wave that overlaps the foot of a section. The hero lifts
+     its artwork clear of this, so the two share one definition. */
+  --wave-h: clamp(60px, 9vw, 130px);
 }
 
 /* ---------- reset ---------- */
@@ -302,8 +305,16 @@ a { color: inherit; text-decoration: none; }
 /* ---------- hero ---------- */
 .hero {
   position: relative;
-  /* Width of the scene; the copy is capped at 44%, so they never meet. */
-  --hero-art: 54% auto;
+  /* The scene is sized by HEIGHT, not width: the hero's height is set by its
+     copy and barely changes above 900 px, so a width-proportional scene grows
+     past the top of the hero on wide monitors. The 40vw cap is the other half
+     of it: below ~1800 px the hero grows TALLER as the copy wraps, so the
+     height alone would push the scene over the text. Height wins on wide
+     screens, width on narrow ones; both keep the header and the wave clear. */
+  --hero-art: auto min(
+    calc(100% - var(--header-h) - var(--wave-h) - 2.5rem),
+    40vw
+  );
   padding-top: calc(var(--header-h) + clamp(2.5rem, 7vw, 5.5rem));
   padding-bottom: clamp(8rem, 15vw, 13rem);
   /* The scene is a flat-colour SVG over a CSS gradient, not one flattened
@@ -313,8 +324,11 @@ a { color: inherit; text-decoration: none; }
      to a mean error of 4.6 of 255 per channel. The browser dithers it, so
      there are no steps. The SVG sits flush against the right edge and scales
      with the hero. */
+  /* Lifted clear of the wave, which is drawn over the foot of the hero and
+     was cutting the cows and the fence off along its edge. */
   background:
-    url('../img/hero/landscape.svg') right bottom / var(--hero-art) no-repeat,
+    url('../img/hero/landscape.svg')
+      right bottom calc(var(--wave-h) + 1.25rem) / var(--hero-art) no-repeat,
     radial-gradient(60% 110% at 92% 18%,
       #2c5eaf 0%, #2859a8 12%, #24529f 25%, #1e4b95 38%, #19438a 50%,
       #133b7f 62%, #0d3273 75%, #072967 88%, #00205a 100%);
@@ -393,7 +407,7 @@ a { color: inherit; text-decoration: none; }
   line-height: 0;
   pointer-events: none;
 }
-.wave svg { width: 100%; height: clamp(60px, 9vw, 130px); }
+.wave svg { width: 100%; height: var(--wave-h); }
 .wave__front { fill: var(--wave-front); }
 .wave__back  { fill: var(--wave-back); }
 
@@ -994,9 +1008,9 @@ a { color: inherit; text-decoration: none; }
      given back exactly the height the scene takes, plus the room the wave
      overlaps, or the mountains come up behind the three figures. */
   .hero {
-    --hero-art: 96% auto;
+    --hero-art: 96% auto;  /* phones: the hero grows to fit it, so width wins */
     padding-bottom: calc(96vw / 1.25 + 9rem);
-    background-position: right bottom 4.5rem, 0 0;
+    background-position: right bottom calc(var(--wave-h) + 1.25rem), 0 0;
   }
   .hero__copy { max-width: none; }
   .hero__scroll { display: none; }
