@@ -34,9 +34,10 @@
    * may share an id, or the zoom would open the wrong photo. A bad dataset is a
    * build error, so it fails loudly rather than degrading silently.
    *
-   * Three collections are derived here and used by the counters and the zoom:
+   * Four collections are derived here and used by the counters and the zoom:
    * `allBrands` (dairy plus ice cream), `iceCreamBrandsInUse` (the brands that
-   * actually have ice cream) and `itemsById` / `photoFolder`.
+   * actually have ice cream), `iceCreamFlavours` (every flavour of the range,
+   * which is what the printed count reports) and `itemsById` / `photoFolder`.
    *
    * @returns {object} the validated dataset.
    * @throws {Error} when the dataset is missing or internally inconsistent.
@@ -78,6 +79,12 @@
     data.iceCreamBrandsInUse = data.allBrands.filter(function (brand) {
       return data.iceCream.some(function (item) { return item.brandId === brand.id; });
     });
+
+    /* Одна карточка — это страница каталога, на которой может быть несколько
+       вкусов, поэтому позиции линейки считаются по вкусам, а не по карточкам. */
+    data.iceCreamFlavours = data.iceCream.reduce(function (all, item) {
+      return all.concat(item.variants);
+    }, []);
 
     return data;
   }
