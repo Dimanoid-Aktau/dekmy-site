@@ -576,7 +576,10 @@
       el('header', { class: 'iceBlock__head reveal' }, [
         el('h3', { class: 'iceBlock__name' }, [entry.brand.name]),
         el('p', { class: 'iceBlock__note' }, [(entry.brand.iceNote || entry.brand.note)[language]]),
-        el('p', { class: 'iceBlock__count' }, [countWithNoun('positions', entry.items.length)]),
+        /* По вкусам, как и общая цифра в шапке секции: иначе три блока в сумме
+           не сходились бы с ней. */
+        el('p', { class: 'iceBlock__count' }, [countWithNoun('positions',
+          entry.items.reduce(function (n, item) { return n + item.variants.length; }, 0))]),
       ]),
       el('ul', { class: 'prodGrid' }, entry.items.map(productCard)),
     ]);
