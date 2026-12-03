@@ -434,6 +434,14 @@ window.DEKMY.iceCream = [
     ],
     packs: ['60 г'], fat: ['0 %'],
   },
+  {
+    id: 'ic20', page: 20, categoryId: 'icecream', brandId: 'dekmy',
+    name: { ru: 'Пломбир в стакане с куполом', kk: 'Күмбезді стақандағы пломбир' },
+    variants: [
+      { ru: 'Клубничный, с клубничным джемом', kk: 'Құлпынай джемі қосылған құлпынайлы' },
+    ],
+    packs: ['85 г'], fat: ['12 %'],
+  },
 ];
 
 /** Interface strings. Keys match the `data-i18n` attributes in index.html. */
