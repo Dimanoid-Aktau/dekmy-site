@@ -267,6 +267,7 @@ window.DEKMY.strings = {
     'catalog.packs': 'Фасовка',
     'catalog.fat': 'Жирность',
     'catalog.packsNa': 'уточняйте',
+    'catalog.imageFailed': 'Не удалось загрузить фотографию.',
     'catalog.zoom': 'Открыть фото',
 
     'quality.eyebrow': 'Качество',
@@ -375,6 +376,7 @@ window.DEKMY.strings = {
     'catalog.packs': 'Қаптама',
     'catalog.fat': 'Майлылығы',
     'catalog.packsNa': 'нақтылаңыз',
+    'catalog.imageFailed': 'Фотосуретті жүктеу мүмкін болмады.',
     'catalog.zoom': 'Фотоны ашу',
 
     'quality.eyebrow': 'Сапа',

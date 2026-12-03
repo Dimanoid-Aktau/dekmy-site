@@ -452,7 +452,11 @@
   <figure class="lightbox__figure">
     <!-- src and alt are set when a product is opened; an empty src would make
          the browser request the page itself. -->
-    <img class="lightbox__img" id="lightboxImg" alt="" width="1280" height="1849" decoding="async">
+    <div class="lightbox__media">
+      <img class="lightbox__img" id="lightboxImg" alt="" width="1280" height="1849" decoding="async">
+      <p class="lightbox__error" id="lightboxError" role="status"
+         data-i18n="catalog.imageFailed" hidden>Не удалось загрузить фотографию.</p>
+    </div>
     <figcaption class="lightbox__caption">
       <h2 class="lightbox__title" id="lightboxTitle"></h2>
       <p class="lightbox__meta" id="lightboxMeta"></p>

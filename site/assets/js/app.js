@@ -158,6 +158,7 @@
     lightboxImg: /** @type {HTMLImageElement} */ (need('#lightboxImg')),
     lightboxTitle: need('#lightboxTitle'),
     lightboxMeta: need('#lightboxMeta'),
+    lightboxError: need('#lightboxError'),
     lightboxClose: need('#lightboxClose'),
     footerYear: need('#footerYear'),
   };
@@ -475,6 +476,46 @@
 
   // ---------------------------------------------------------------- lightbox
 
+  /** @param {string} productId @returns {string} */
+  function largePhotoSource(productId) {
+    return 'assets/img/products/' + productId + '@lg.webp';
+  }
+
+  /** Sources already requested, so hovering a card twice fetches nothing new. */
+  var requestedPhotos = Object.create(null);
+
+  /**
+   * Warm the HTTP cache with a product's full-size photo.
+   *
+   * Called on hover and on focus: by the time the card is clicked the file is
+   * usually already there, so the preview opens without a visible wait. A
+   * failure here is silent — opening the product retries it and reports it.
+   *
+   * @param {string} productId
+   */
+  function preloadLargePhoto(productId) {
+    var source = largePhotoSource(productId);
+    if (requestedPhotos[source]) {
+      return;
+    }
+    requestedPhotos[source] = true;
+    new Image().src = source;
+  }
+
+  /**
+   * Leave the loading state once the photo has resolved.
+   *
+   * Changing `src` aborts the request in flight, so only the photo that is
+   * currently wanted can reach this — an earlier, slower one never fires.
+   *
+   * @param {boolean} loaded False when the file could not be fetched.
+   */
+  function settleLightboxPhoto(loaded) {
+    nodes.lightbox.classList.remove('is-loading');
+    nodes.lightbox.classList.toggle('is-failed', !loaded);
+    nodes.lightboxError.hidden = loaded;
+  }
+
   /** @param {string} productId */
   function openLightbox(productId) {
     var product = catalog.products.filter(function (item) { return item.id === productId; })[0];
@@ -485,22 +526,53 @@
     var brand = brandById(product.brandId);
     var packs = product.packs.length ? product.packs.join(', ') : t('catalog.packsNa');
 
-    nodes.lightboxImg.src = 'assets/img/products/' + product.id + '@lg.webp';
-    nodes.lightboxImg.alt = product.name[language] + ' — ' + brand.name;
     nodes.lightboxTitle.textContent = product.name[language];
     nodes.lightboxMeta.textContent =
       brand.name + ' · ' + t('catalog.packs') + ': ' + packs +
       ' · ' + t('catalog.fat') + ': ' + product.fat.join(', ');
 
+    // The element still shows the product opened last until the new file
+    // arrives, so hide it before asking for the new one. Skipping this is what
+    // made the previous photo appear first and the clicked one a moment later.
+    nodes.lightbox.classList.add('is-loading');
+    nodes.lightbox.classList.remove('is-failed');
+    nodes.lightboxError.hidden = true;
+
+    nodes.lightboxImg.alt = product.name[language] + ' — ' + brand.name;
+    nodes.lightboxImg.src = largePhotoSource(product.id);
+
+    // An already-cached photo fires no event here, and a cached failure reports
+    // `complete` with no pixels, so both are settled before the dialog opens.
+    if (nodes.lightboxImg.complete) {
+      settleLightboxPhoto(nodes.lightboxImg.naturalWidth > 0);
+    }
+
     nodes.lightbox.showModal();
   }
 
   function bindLightbox() {
+    nodes.lightboxImg.addEventListener('load', function () {
+      settleLightboxPhoto(true);
+    });
+    nodes.lightboxImg.addEventListener('error', function () {
+      settleLightboxPhoto(false);
+    });
+
     nodes.productGrid.addEventListener('click', function (event) {
       var trigger = /** @type {HTMLElement} */ (event.target).closest('[data-zoom]');
       if (trigger) {
         openLightbox(trigger.getAttribute('data-zoom'));
       }
+    });
+
+    // Both events bubble, so one listener on the grid covers every card.
+    ['pointerover', 'focusin'].forEach(function (type) {
+      nodes.productGrid.addEventListener(type, function (event) {
+        var trigger = /** @type {HTMLElement} */ (event.target).closest('[data-zoom]');
+        if (trigger) {
+          preloadLargePhoto(trigger.getAttribute('data-zoom'));
+        }
+      });
     });
 
     nodes.lightboxClose.addEventListener('click', function () {
