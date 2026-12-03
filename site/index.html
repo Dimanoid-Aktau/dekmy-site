@@ -274,29 +274,29 @@
   <!-- ──────────────────────── ice cream ──────────────────────── -->
   <section class="section section--tint section--waved" id="icecream" aria-labelledby="icecreamTitle">
     <div class="shell">
-      <header class="sectionHead">
-        <p class="eyebrow reveal" data-i18n="icecream.eyebrow">Мороженое</p>
-        <h2 class="sectionHead__title reveal" id="icecreamTitle" data-i18n="icecream.title">
-          Мороженое DEKMY
-        </h2>
-        <p class="sectionHead__lead reveal" data-i18n="icecream.lead">
-          Отдельная линейка: пломбир в вафельных стаканчиках и рожках, эскимо в шоколадной
-          глазури, ведёрки по 600 г и мягкая упаковка на килограмм.
-        </p>
-      </header>
+      <div class="iceIntro">
+        <header class="sectionHead reveal">
+          <p class="eyebrow" data-i18n="icecream.eyebrow">Мороженое</p>
+          <h2 class="sectionHead__title" id="icecreamTitle" data-i18n="icecream.title">
+            Мороженое DEKMY
+          </h2>
+          <p class="sectionHead__lead" data-i18n="icecream.lead">
+            Отдельная линейка: пломбир в вафельных стаканчиках и рожках, эскимо в шоколадной
+            глазури, ведёрки по 600 г и мягкая упаковка на килограмм.
+          </p>
+        </header>
 
-      <div class="iceIntro reveal">
-        <img class="iceIntro__photo" src="assets/img/icecream/intro.webp"
-             srcset="assets/img/icecream/intro@sm.webp 900w,
-                     assets/img/icecream/intro.webp 1800w"
-             sizes="100vw"
-             width="1800" height="1004" loading="lazy" decoding="async"
+        <img class="iceIntro__photo reveal" src="assets/img/icecream/intro.webp"
+             srcset="assets/img/icecream/intro@sm.webp 700w,
+                     assets/img/icecream/intro.webp 1116w"
+             sizes="(max-width: 900px) min(92vw, 32rem), min(46vw, 545px)"
+             width="1116" height="1116" loading="lazy" decoding="async"
              data-i18n-attr="alt" data-i18n="icecream.coverAlt"
              alt="Мороженое DEKMY: пломбир, ягоды, шоколад и фисташки">
 
         <!-- Every figure is filled from the dataset, so none can drift from
              the cards below. -->
-        <dl class="iceIntro__stats">
+        <dl class="iceIntro__stats reveal">
           <div class="iceIntro__stat">
             <dt class="iceIntro__statValue" data-count-source="iceCream">0</dt>
             <dd class="iceIntro__statLabel" data-i18n="icecream.statPositions">позиций мороженого</dd>

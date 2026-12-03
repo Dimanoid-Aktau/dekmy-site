@@ -652,41 +652,59 @@ a { color: inherit; text-decoration: none; }
 .tag--fat { background: #fdeaea; color: var(--red-dark); }
 
 /* ---------- ice cream ---------- */
-/* The photo spans the card and the figures sit under it, so the card has no
-   padding of its own: the image reaches the rounded corners, which `overflow`
-   is what clips it to. */
+/* Two columns on a desktop: the heading and the figures read down the left,
+   the photo holds the right and spans both rows so the column stays square. */
 .iceIntro {
-  overflow: hidden;
+  display: grid;
+  grid-template-columns: minmax(0, 1.04fr) minmax(0, 1fr);
+  grid-template-areas:
+    "head  photo"
+    "stats photo";
+  align-content: center;
+  gap: clamp(1.75rem, 3vw, 2.5rem) clamp(2rem, 4vw, 3.5rem);
   margin-bottom: clamp(2.5rem, 5vw, 4rem);
-  border: 1px solid var(--line);
+}
+.iceIntro .sectionHead { grid-area: head; max-width: none; margin-bottom: 0; }
+/* Square, so the cone is shown whole rather than cropped to a band. */
+.iceIntro__photo {
+  grid-area: photo;
+  align-self: center;
+  display: block;
+  width: 100%;
+  aspect-ratio: 1;
+  object-fit: cover;
+  border-radius: var(--r-lg);
+  background: #0d0f14;
+  box-shadow: var(--shadow-md);
+}
+/* Three equal cards on one row: sized to the row rather than to their own
+   labels, which would push the widest ("позиций мороженого") off the end. */
+.iceIntro__stats {
+  grid-area: stats;
+  display: flex;
+  flex-wrap: wrap;
+  gap: clamp(.7rem, 1.5vw, 1.1rem);
+}
+.iceIntro__stat {
+  flex: 1 1 0;
+  min-width: 6.5rem;
+  padding: clamp(1rem, 2vw, 1.4rem) clamp(.7rem, 1.3vw, 1rem);
   border-radius: var(--r-md);
   background: var(--white);
   box-shadow: var(--shadow-sm);
-}
-/* Cropped to a band rather than shown at its full 16:9: the photo is dark and
-   near-empty along the top, and anchoring the bottom keeps the cone whole. */
-.iceIntro__photo {
-  display: block;
-  width: 100%;
-  aspect-ratio: 1800 / 860;
-  object-fit: cover;
-  object-position: 50% 100%;
-  background: #0d0f14;
-}
-.iceIntro__stats {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: clamp(1rem, 2.5vw, 2.25rem);
-  padding: clamp(1.4rem, 3vw, 2.25rem);
+  text-align: center;
 }
 .iceIntro__statValue {
   font-family: var(--font-display);
-  font-size: clamp(1.8rem, 1.1rem + 2vw, 2.9rem);
+  /* Capped, and kept on one line: "3,2–15 %" has to fit a third of the
+     left column without breaking after the dash. */
+  font-size: clamp(1.35rem, 1rem + .9vw, 1.75rem);
+  white-space: nowrap;
   font-weight: 900;
   line-height: 1;
   color: var(--red);
 }
-.iceIntro__statLabel { margin-top: .55rem; font-size: .9rem; color: var(--ink-soft); }
+.iceIntro__statLabel { margin-top: .5rem; font-size: .9rem; color: var(--ink-soft); }
 
 .iceBlocks { display: flex; flex-direction: column; gap: clamp(2.5rem, 5vw, 4rem); }
 
@@ -1130,8 +1148,12 @@ a { color: inherit; text-decoration: none; }
   }
   .hero__copy { max-width: none; }
   .hero__scroll { display: none; }
-  /* Taller crop on a phone: a 2:1 band would leave the cone a thumbnail. */
-  .iceIntro__photo { aspect-ratio: 4 / 3; }
+  /* One column: the photo sits between the heading and the figures. */
+  .iceIntro {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: "head" "photo" "stats";
+  }
+  .iceIntro__photo { max-width: 32rem; margin-inline: auto; }
   .filters__label { min-width: 100%; }
   .catGrid { --cat-cols: 2; }
 }
@@ -1143,8 +1165,9 @@ a { color: inherit; text-decoration: none; }
 
 @media (max-width: 560px) {
   .hero__stats { grid-template-columns: minmax(0, 1fr); gap: 1.1rem; text-align: left; }
-  /* "3,2–15 %" is far wider than a third of a phone, so the figures stack. */
-  .iceIntro__stats { grid-template-columns: minmax(0, 1fr); gap: 1.1rem; }
+  /* "3,2–15 %" is far wider than a third of a phone, so the cards stretch
+     to the full width and stack instead. */
+  .iceIntro__stat { flex-basis: 100%; }
   .hero__actions .btn { width: 100%; }
   /* Tighter gap so two columns still fit a 375 px phone inside the gutters. */
   .prodGrid { --prod-gap: .75rem; }
