@@ -541,11 +541,15 @@
 
     iceCreamRows().forEach(function (row) {
       var shared = row.length > 1;
+      var block = el('section', { class: shared ? 'iceBlock iceBlock--split' : 'iceBlock' },
+        row.map(function (entry) { return iceBlockPart(entry, shared); }));
 
-      nodes.iceBlocks.appendChild(
-        el('section', { class: shared ? 'iceBlock iceBlock--split' : 'iceBlock' },
-          row.map(function (entry) { return iceBlockPart(entry, shared); }))
-      );
+      if (shared) {
+        block.style.setProperty('--row-cards', String(row.reduce(function (total, entry) {
+          return total + entry.items.length;
+        }, 0)));
+      }
+      nodes.iceBlocks.appendChild(block);
     });
 
     observeReveals(nodes.iceBlocks);
@@ -567,7 +571,7 @@
         el('p', { class: 'iceBlock__note' }, [(entry.brand.iceNote || entry.brand.note)[language]]),
         el('p', { class: 'iceBlock__count' }, [countWithNoun('positions', entry.items.length)]),
       ]),
-      el('ul', { class: 'prodGrid prodGrid--ice' }, entry.items.map(productCard)),
+      el('ul', { class: 'prodGrid' }, entry.items.map(productCard)),
     ]);
 
     if (shared) {

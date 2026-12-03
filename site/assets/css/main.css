@@ -748,14 +748,16 @@ a { color: inherit; text-decoration: none; }
 
 /* The grid is left-aligned here: a brand with one product would otherwise
    centre its single card under a full-width heading. */
-.prodGrid--ice { justify-content: flex-start; }
-
 /* Two brands over one row. Each part is held to as many of the row's columns
    as it has cards, so the cards keep the width they have everywhere else and
    the two brands read as halves of one block rather than two short rows. */
 .iceBlock--split { display: grid; gap: clamp(2rem, 4vw, 3rem); }
 @media (min-width: 901px) {
   .iceBlock--split {
+    /* Space between the two brands, on top of the gap the cards already
+       have. Each part gives up its share of it -- in proportion to how many
+       cards it holds -- so every card in the row keeps the same width. */
+    --split-extra: clamp(1.5rem, 3vw, 2.75rem);
     grid-template-columns: repeat(var(--prod-cols), minmax(0, 1fr));
     grid-template-rows: auto auto;
     gap: var(--prod-gap);
@@ -766,6 +768,9 @@ a { color: inherit; text-decoration: none; }
      at the same line however many lines a note takes. Where it is not
      supported the parts stay plain grids, each as tall as its own heading. */
   .iceBlock--split > .iceBlock__part {
+    /* Declared here, not on the row: --part-cols is set on the part, and a
+       custom property is substituted where it is written. */
+    --split-share: calc(var(--split-extra) * var(--part-cols) / var(--row-cards));
     display: grid;
     grid-column: span var(--part-cols);
     grid-row: span 2;
@@ -773,6 +778,22 @@ a { color: inherit; text-decoration: none; }
     min-width: 0;
   }
   .iceBlock--split .prodGrid { --prod-cols: var(--part-cols); }
+  .iceBlock--split > .iceBlock__part:first-child { padding-right: var(--split-share); }
+  .iceBlock--split > .iceBlock__part + .iceBlock__part {
+    position: relative;
+    padding-left: var(--split-share);
+  }
+  /* A rule down the middle of the widened gap, so the two brands read as two
+     parts of the row rather than one run of cards. Out of flow, so it takes
+     no width from the cards and no track of the subgrid. */
+  .iceBlock--split > .iceBlock__part + .iceBlock__part::before {
+    content: '';
+    position: absolute;
+    inset-block: 0;
+    left: calc(var(--split-share) - (var(--split-extra) + var(--prod-gap)) / 2);
+    width: 1px;
+    background: var(--line);
+  }
 }
 
 /* ---------- quality ---------- */
