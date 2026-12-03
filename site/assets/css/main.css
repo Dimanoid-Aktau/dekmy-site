@@ -871,12 +871,12 @@ a { color: inherit; text-decoration: none; }
   overflow: hidden;
   margin-top: clamp(1.75rem, 4vw, 2.75rem);
   padding-block: clamp(1.1rem, 2.4vw, 1.7rem);
-  border-block: 1px solid var(--line);
-  background: var(--tint);
+  border-block: 1px solid var(--navy-deep);
+  background: var(--navy);
 }
 
 /* Fade the two edges so a logo dissolves instead of being cut mid-letter.
-   The transparent stop is --tint at zero alpha, spelled out because a custom
+   The transparent stop is --navy at zero alpha, spelled out because a custom
    property cannot carry an alpha channel of its own. */
 .brandMarquee::before,
 .brandMarquee::after {
@@ -889,11 +889,11 @@ a { color: inherit; text-decoration: none; }
 }
 .brandMarquee::before {
   left: 0;
-  background: linear-gradient(90deg, var(--tint) 0%, rgba(238, 243, 253, 0) 100%);
+  background: linear-gradient(90deg, var(--navy) 0%, rgba(24, 56, 136, 0) 100%);
 }
 .brandMarquee::after {
   right: 0;
-  background: linear-gradient(270deg, var(--tint) 0%, rgba(238, 243, 253, 0) 100%);
+  background: linear-gradient(270deg, var(--navy) 0%, rgba(24, 56, 136, 0) 100%);
 }
 
 .brandMarquee__track {
