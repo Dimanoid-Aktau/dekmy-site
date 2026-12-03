@@ -502,25 +502,78 @@
 
   // --------------------------------------------------------------- ice cream
 
+  /**
+   * The most products two brands may hold between them and still share a row.
+   *
+   * Four is the column count of the grid at its usual width: a brand with a
+   * handful of products leaves most of a row of its own empty, so two of them
+   * stand side by side instead, each over its own cards.
+   */
+  var MAX_ITEMS_IN_SHARED_ROW = 4;
+
+  /**
+   * The ice-cream brands, grouped into the rows they are drawn in.
+   *
+   * @returns {Array<Array<{brand: Brand, items: Array<IceCream>}>>} One array
+   *   per row, each holding one brand or two that share the row.
+   */
+  function iceCreamRows() {
+    var rows = [];
+
+    catalog.iceCreamBrandsInUse.forEach(function (brand) {
+      var entry = { brand: brand, items: iceCreamByBrand(brand.id) };
+      var open = rows[rows.length - 1];
+      var fits = open && open.length === 1 &&
+        open[0].items.length + entry.items.length <= MAX_ITEMS_IN_SHARED_ROW;
+
+      if (fits) {
+        open.push(entry);
+      } else {
+        rows.push([entry]);
+      }
+    });
+
+    return rows;
+  }
+
   function renderIceCream() {
     nodes.iceBlocks.textContent = '';
 
-    catalog.iceCreamBrandsInUse.forEach(function (brand) {
-      var items = iceCreamByBrand(brand.id);
+    iceCreamRows().forEach(function (row) {
+      var shared = row.length > 1;
 
       nodes.iceBlocks.appendChild(
-        el('section', { class: 'iceBlock' }, [
-          el('header', { class: 'iceBlock__head reveal' }, [
-            el('h3', { class: 'iceBlock__name' }, [brand.name]),
-            el('p', { class: 'iceBlock__note' }, [(brand.iceNote || brand.note)[language]]),
-            el('p', { class: 'iceBlock__count' }, [countWithNoun('positions', items.length)]),
-          ]),
-          el('ul', { class: 'prodGrid prodGrid--ice' }, items.map(productCard)),
-        ])
+        el('section', { class: shared ? 'iceBlock iceBlock--split' : 'iceBlock' },
+          row.map(function (entry) { return iceBlockPart(entry, shared); }))
       );
     });
 
     observeReveals(nodes.iceBlocks);
+  }
+
+  /**
+   * One brand of the ice-cream range: its heading and its cards.
+   *
+   * @param {{brand: Brand, items: Array<IceCream>}} entry The brand and what
+   *   it has in the range.
+   * @param {boolean} shared Whether it shares its row with another brand, in
+   *   which case it is held to as many grid columns as it has cards.
+   * @returns {HTMLElement}
+   */
+  function iceBlockPart(entry, shared) {
+    var part = el('div', { class: 'iceBlock__part' }, [
+      el('header', { class: 'iceBlock__head reveal' }, [
+        el('h3', { class: 'iceBlock__name' }, [entry.brand.name]),
+        el('p', { class: 'iceBlock__note' }, [(entry.brand.iceNote || entry.brand.note)[language]]),
+        el('p', { class: 'iceBlock__count' }, [countWithNoun('positions', entry.items.length)]),
+      ]),
+      el('ul', { class: 'prodGrid prodGrid--ice' }, entry.items.map(productCard)),
+    ]);
+
+    if (shared) {
+      part.style.setProperty('--part-cols', String(entry.items.length));
+    }
+    return part;
   }
 
   /**

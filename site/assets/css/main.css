@@ -29,6 +29,10 @@
   --tint-warm:   #fdf8f0;
 
   --shell:       1240px;
+  /* On :root rather than on .prodGrid, so a row split between two brands can
+     be laid out in the very columns the cards are sized to. */
+  --prod-cols:   4;
+  --prod-gap:    clamp(1.1rem, 2.2vw, 1.75rem);
   --gutter:      clamp(1rem, 4vw, 2.5rem);
 
   --r-sm:  10px;
@@ -583,8 +587,6 @@ a { color: inherit; text-decoration: none; }
    only a flex line can centre, and a fixed column count keeps every card the
    same width across rows. */
 .prodGrid {
-  --prod-cols: 4;
-  --prod-gap: clamp(1.1rem, 2.2vw, 1.75rem);
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
@@ -747,6 +749,31 @@ a { color: inherit; text-decoration: none; }
 /* The grid is left-aligned here: a brand with one product would otherwise
    centre its single card under a full-width heading. */
 .prodGrid--ice { justify-content: flex-start; }
+
+/* Two brands over one row. Each part is held to as many of the row's columns
+   as it has cards, so the cards keep the width they have everywhere else and
+   the two brands read as halves of one block rather than two short rows. */
+.iceBlock--split { display: grid; gap: clamp(2rem, 4vw, 3rem); }
+@media (min-width: 901px) {
+  .iceBlock--split {
+    grid-template-columns: repeat(var(--prod-cols), minmax(0, 1fr));
+    grid-template-rows: auto auto;
+    gap: var(--prod-gap);
+  }
+  /* Scoped to the split row: --part-cols is set only there, and reading it
+     anywhere else would leave --prod-cols invalid and the cards unsized. */
+  /* `subgrid` puts both headings on one row, so the two brands' cards start
+     at the same line however many lines a note takes. Where it is not
+     supported the parts stay plain grids, each as tall as its own heading. */
+  .iceBlock--split > .iceBlock__part {
+    display: grid;
+    grid-column: span var(--part-cols);
+    grid-row: span 2;
+    grid-template-rows: subgrid;
+    min-width: 0;
+  }
+  .iceBlock--split .prodGrid { --prod-cols: var(--part-cols); }
+}
 
 /* ---------- quality ---------- */
 .quality__inner {
@@ -1097,7 +1124,7 @@ a { color: inherit; text-decoration: none; }
   .quality__inner,
   .contacts { grid-template-columns: minmax(0, 1fr); }
   .catGrid { --cat-cols: 3; }
-  .prodGrid { --prod-cols: 3; }
+  :root { --prod-cols: 3; }
 
   .quality__visual { max-width: 420px; margin-inline: auto; }
   .site-footer__inner { grid-template-columns: minmax(0, 1fr); }
@@ -1177,7 +1204,7 @@ a { color: inherit; text-decoration: none; }
 
 @media (max-width: 640px) {
   .catGrid { --cat-cols: 1; }
-  .prodGrid { --prod-cols: 2; }
+  :root { --prod-cols: 2; }
 }
 
 @media (max-width: 560px) {
@@ -1187,7 +1214,7 @@ a { color: inherit; text-decoration: none; }
   .iceIntro__stat { flex-basis: 100%; }
   .hero__actions .btn { width: 100%; }
   /* Tighter gap so two columns still fit a 375 px phone inside the gutters. */
-  .prodGrid { --prod-gap: .75rem; }
+  :root { --prod-gap: .75rem; }
   .prodCard__body { padding: .8rem .85rem 1rem; }
   .prodCard__title { font-size: .92rem; }
   .prodCard__specs { font-size: .8rem; }
@@ -1207,7 +1234,7 @@ a { color: inherit; text-decoration: none; }
   #icecream > .shell,
   .hero__inner,
   .site-header__inner { max-width: 1834px; }
-  .prodGrid { --prod-cols: 6; }
+  :root { --prod-cols: 6; }
 
   /* Centre the menu on the screen rather than on what is left over between
      the logo and the phone, which are 120px and 279px wide and so would pull
