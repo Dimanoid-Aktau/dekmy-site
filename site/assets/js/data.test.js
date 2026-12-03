@@ -26,7 +26,7 @@ const LANGUAGES = ['ru', 'kk'];
 const EXPECTED_PRODUCT_COUNT = 51;
 const EXPECTED_CATEGORY_COUNT = 8;
 const EXPECTED_BRAND_COUNT = 4;
-const EXPECTED_ICE_CREAM_COUNT = 13;
+const EXPECTED_ICE_CREAM_COUNT = 18;
 const EXPECTED_ICE_CREAM_BRAND_COUNT = 2;
 
 /** Russian agreement, including the 11-14 exceptions and the 101/111 wrap. */
