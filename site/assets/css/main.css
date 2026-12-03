@@ -411,10 +411,10 @@ a { color: inherit; text-decoration: none; }
 .wave__front { fill: var(--wave-front); }
 .wave__back  { fill: var(--wave-back); }
 
-.wave--down      { --wave-front: var(--white); --wave-back: rgba(255, 255, 255, .34); }
-.wave--toNavy    { --wave-front: var(--navy-deep); --wave-back: rgba(24, 56, 136, .35); }
-.wave--fromNavy,
-.wave--toTint    { --wave-front: var(--tint); --wave-back: rgba(238, 243, 253, .38); }
+.wave--down,
+.wave--toLight { --wave-front: var(--white); --wave-back: rgba(255, 255, 255, .34); }
+.wave--toNavy  { --wave-front: var(--navy-deep); --wave-back: rgba(24, 56, 136, .35); }
+.wave--toTint  { --wave-front: var(--tint); --wave-back: rgba(238, 243, 253, .38); }
 
 /* ---------- pillars (01-04) ---------- */
 .pillars {
@@ -810,37 +810,94 @@ a { color: inherit; text-decoration: none; }
 }
 
 /* ---------- brands ---------- */
-.brandGrid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
-  gap: clamp(1.1rem, 2.2vw, 1.75rem);
+/* The strip sits between two white sections, so the band itself — not a section
+   background — is what sets the brands apart from the text above and below. */
+.brandMarquee {
+  position: relative;
+  overflow: hidden;
+  margin-top: clamp(1.75rem, 4vw, 2.75rem);
+  padding-block: clamp(1.1rem, 2.4vw, 1.7rem);
+  border-block: 1px solid var(--line);
+  background: var(--tint);
 }
-.brandCard {
+
+/* Fade the two edges so a logo dissolves instead of being cut mid-letter.
+   The transparent stop is --tint at zero alpha, spelled out because a custom
+   property cannot carry an alpha channel of its own. */
+.brandMarquee::before,
+.brandMarquee::after {
+  content: '';
+  position: absolute;
+  inset-block: 0;
+  z-index: 1;
+  width: clamp(2.5rem, 8vw, 7rem);
+  pointer-events: none;
+}
+.brandMarquee::before {
+  left: 0;
+  background: linear-gradient(90deg, var(--tint) 0%, rgba(238, 243, 253, 0) 100%);
+}
+.brandMarquee::after {
+  right: 0;
+  background: linear-gradient(270deg, var(--tint) 0%, rgba(238, 243, 253, 0) 100%);
+}
+
+.brandMarquee__track {
   display: flex;
-  flex-direction: column;
-  gap: .6rem;
-  padding: clamp(1.4rem, 3vw, 2rem);
-  border-radius: var(--r-lg);
+  width: max-content;
+  /* 24s for one row of ~1150px is about 48px/s — the speed of the reference. */
+  animation: brandMarquee 24s linear infinite;
+}
+/* Hover pauses it so a logo can be read; the button below does the same for
+   anyone not using a pointer. */
+.brandMarquee:hover .brandMarquee__track,
+.brandMarquee.is-paused .brandMarquee__track { animation-play-state: paused; }
+
+/* --brand-shift is the width of one row as a share of the track, set by the
+   renderer: sliding by exactly that puts the first logo of row 2 where the
+   first logo of row 1 began, which is what makes the loop seamless. The
+   fallback matches a two-row track. */
+@keyframes brandMarquee {
+  to { transform: translateX(calc(-1 * var(--brand-shift, 50%))); }
+}
+
+.brandMarquee__list {
+  display: flex;
+  align-items: center;
+  gap: clamp(2.25rem, 6vw, 5.5rem);
+  padding-inline: clamp(1.125rem, 3vw, 2.75rem);
+  list-style: none;
+}
+.brandMarquee__item { flex: none; }
+/* Boxed by height, so a round emblem and a long wordmark sit on the same
+   baseline; the width cap only matters for the widest wordmark. The height
+   stays near the 64px the files were rasterised at, so none of them blur. */
+.brandMarquee__logo {
+  display: block;
+  width: auto;
+  max-width: 180px;
+  height: clamp(46px, 5.8vw, 68px);
+  object-fit: contain;
+  opacity: .85;
+  transition: opacity .3s var(--ease);
+}
+.brandMarquee__item:hover .brandMarquee__logo { opacity: 1; }
+
+.brandMarquee__toggle {
+  display: block;
+  margin: .95rem 0 0 auto;
+  padding: .4rem .95rem;
+  border: 1px solid var(--line);
+  border-radius: 999px;
   background: var(--white);
-  box-shadow: var(--shadow-sm);
-  transition: transform .3s var(--ease), box-shadow .3s var(--ease);
-}
-.brandCard:hover { transform: translateY(-5px); box-shadow: var(--shadow-md); }
-.brandCard__name {
+  color: var(--ink-soft);
   font-family: var(--font-display);
-  font-size: 1.35rem;
-  font-weight: 800;
-  color: var(--navy);
-}
-.brandCard__note { font-size: .93rem; color: var(--ink-soft); }
-.brandCard__count {
-  margin-top: auto;
-  padding-top: .9rem;
-  font-family: var(--font-display);
-  font-size: .85rem;
+  font-size: .8rem;
   font-weight: 700;
-  color: var(--red-text);
+  cursor: pointer;
+  transition: color .25s var(--ease), border-color .25s var(--ease);
 }
+.brandMarquee__toggle:hover { color: var(--navy); border-color: var(--navy); }
 
 /* ---------- contacts ---------- */
 .contacts {
@@ -1157,6 +1214,9 @@ a { color: inherit; text-decoration: none; }
     transition-duration: .001ms !important;
   }
   .reveal { opacity: 1; transform: none; }
+  /* Hold the strip on the first copy of the list rather than letting the
+     shortened animation snap it to the duplicate. */
+  .brandMarquee__track { animation: none; transform: none; }
   /* Show the ring complete instead of waiting for a draw that never runs. */
   .qualityRing__progress { stroke-dashoffset: 0; }
   .qualityRing__node { opacity: 1; transform: none; }

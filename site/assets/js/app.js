@@ -179,7 +179,9 @@
     catalogReset: need('#catalogReset'),
     iceBlocks: need('#iceCreamBlocks'),
     iceFatRange: need('#iceFatRange'),
-    brandGrid: need('#brandGrid'),
+    brandMarquee: need('#brandMarquee'),
+    brandTrack: need('#brandMarqueeTrack'),
+    brandToggle: need('#brandMarqueeToggle'),
     toTop: need('#toTop'),
     lightbox: /** @type {HTMLDialogElement} */ (need('#lightbox')),
     lightboxImg: /** @type {HTMLImageElement} */ (need('#lightboxImg')),
@@ -245,17 +247,6 @@
   function countByCategory(categoryId) {
     return catalog.products.concat(catalog.iceCream).filter(function (item) {
       return item.categoryId === categoryId;
-    }).length;
-  }
-
-  /**
-   * Positions a brand has across the whole range, dairy and ice cream.
-   * @param {string} brandId
-   * @returns {number}
-   */
-  function countByBrand(brandId) {
-    return catalog.products.concat(catalog.iceCream).filter(function (item) {
-      return item.brandId === brandId;
     }).length;
   }
 
@@ -357,19 +348,68 @@
     observeReveals(nodes.categoryGrid);
   }
 
-  function renderBrands() {
-    nodes.brandGrid.textContent = '';
+  /**
+   * One row of brand logos, repeated across the track.
+   *
+   * The animation slides the track left by exactly one row, so the rows have
+   * to be identical — that is what hides the seam. Two rows are not enough:
+   * once the first has slid out of sight the track's own end would show, so
+   * the row is repeated until the remaining rows cover the widest band the
+   * shell can be (about 1800 px against a row of roughly 1150 px). Every copy
+   * after the first is kept out of the accessibility tree, so the brand names
+   * are read once.
+   */
+  var BRAND_LOGO_ROWS = 4;
 
-    catalog.allBrands.forEach(function (brand, index) {
-      nodes.brandGrid.appendChild(
-        el('li', { class: 'brandCard reveal', 'data-reveal-step': String(index % 4) }, [
-          el('h3', { class: 'brandCard__name' }, [brand.name]),
-          el('p', { class: 'brandCard__note' }, [brand.note[language]]),
-          el('p', { class: 'brandCard__count' }, [
-            countWithNoun('positions', countByBrand(brand.id)),
-          ]),
-        ])
-      );
+  function renderBrands() {
+    nodes.brandTrack.textContent = '';
+    for (var row = 0; row < BRAND_LOGO_ROWS; row += 1) {
+      nodes.brandTrack.appendChild(brandLogoList(row > 0));
+    }
+    /* One row is this share of the track: keeping the shift here means it can
+       never drift out of step with the number of rows above. */
+    nodes.brandTrack.style.setProperty('--brand-shift', (100 / BRAND_LOGO_ROWS) + '%');
+    syncBrandToggle();
+  }
+
+  /**
+   * @param {boolean} isDuplicate Repeat of the first row: decorative only.
+   * @returns {HTMLElement}
+   */
+  function brandLogoList(isDuplicate) {
+    var items = catalog.allBrands.map(function (brand) {
+      return el('li', { class: 'brandMarquee__item' }, [
+        el('img', {
+          class: 'brandMarquee__logo',
+          src: 'assets/img/' + brand.logo,
+          /* Not lazy: the row scrolls sideways under its own animation, so a
+             logo that loads late would widen the track mid-loop. */
+          decoding: 'async',
+          alt: isDuplicate ? '' : brand.name,
+        }),
+      ]);
+    });
+
+    var attributes = { class: 'brandMarquee__list' };
+    if (isDuplicate) {
+      attributes['aria-hidden'] = 'true';
+    }
+    return el('ul', attributes, items);
+  }
+
+  /** Label the pause button for the current state and language. */
+  function syncBrandToggle() {
+    var paused = nodes.brandMarquee.classList.contains('is-paused');
+    nodes.brandToggle.textContent = t(paused ? 'brands.play' : 'brands.pause');
+    nodes.brandToggle.setAttribute('aria-pressed', String(paused));
+  }
+
+  /* WCAG 2.2 SC 2.2.2: motion that starts on its own and runs past five
+     seconds needs a way to stop it that does not depend on a pointer. */
+  function bindBrandMarquee() {
+    nodes.brandToggle.addEventListener('click', function () {
+      nodes.brandMarquee.classList.toggle('is-paused');
+      syncBrandToggle();
     });
   }
 
@@ -904,6 +944,7 @@
   renderFilters();
 
   bindFilters();
+  bindBrandMarquee();
   bindLightbox();
   bindLanguageSwitch();
   bindHeader();

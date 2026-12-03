@@ -134,12 +134,6 @@ function checkTaxonomyLocalization() {
     }
   }
 
-  for (const brand of data.brands) {
-    assert.ok(brand.name, `brand ${brand.id}: missing name`);
-    for (const languageCode of LANGUAGES) {
-      assert.ok(brand.note[languageCode], `brand ${brand.id}: missing ${languageCode} note`);
-    }
-  }
 }
 
 /** Every ice cream must resolve to a real category and brand, with a unique id. */
@@ -173,13 +167,6 @@ function checkIceCream() {
       }
     }
   }
-
-  for (const brand of data.iceCreamBrands) {
-    assert.ok(brand.name, `brand ${brand.id}: missing name`);
-    for (const languageCode of LANGUAGES) {
-      assert.ok(brand.note[languageCode], `brand ${brand.id}: missing ${languageCode} note`);
-    }
-  }
 }
 
 /**
@@ -204,6 +191,30 @@ function checkPhotosExist() {
   }
 }
 
+/**
+ * Every brand needs a name, both notes and a logo file on disk.
+ *
+ * The brand strip has no text fallback — a logo that is not committed leaves a
+ * blank gap sliding past — so the deploy refuses a brand without its file.
+ */
+function checkBrandLogos() {
+  const brands = [...data.brands, ...data.iceCreamBrands];
+  assert.equal(brands.length, EXPECTED_BRAND_COUNT + EXPECTED_ICE_CREAM_BRAND_COUNT);
+
+  for (const brand of brands) {
+    assert.ok(brand.name, `brand ${brand.id}: missing name`);
+    for (const languageCode of LANGUAGES) {
+      assert.ok(brand.note[languageCode], `brand ${brand.id}: missing ${languageCode} note`);
+    }
+
+    assert.ok(brand.logo, `brand ${brand.id}: missing logo path`);
+    assert.match(brand.logo, /^[a-z0-9/-]+\.(webp|svg)$/, `brand ${brand.id}: bad logo path`);
+
+    const logo = path.join(IMAGES, brand.logo);
+    assert.ok(fs.existsSync(logo), `missing logo: assets/img/${brand.logo}`);
+  }
+}
+
 const checks = [
   checkRussianPlurals,
   checkKazakhPlurals,
@@ -213,6 +224,7 @@ const checks = [
   checkPhotosExist,
   checkTranslationParity,
   checkTaxonomyLocalization,
+  checkBrandLogos,
 ];
 
 for (const check of checks) {

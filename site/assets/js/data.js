@@ -36,6 +36,8 @@
  * @typedef {object} Brand
  * @property {string}         id
  * @property {string}         name
+ * @property {string}         logo Path under `assets/img/`, drawn in the brand
+ *   strip. Logos are boxed to one height, so widths differ between files.
  * @property {LocalizedText}  note
  * @property {LocalizedText} [iceNote] Shown instead of `note` in the ice-cream
  *   section, for a brand whose `note` describes its dairy range.
@@ -138,6 +140,7 @@ window.DEKMY.categories = [
 window.DEKMY.brands = [
   {
     id: 'dekmy',
+    logo: 'logo.svg',
     name: 'DEKMY',
     note: {
       ru: 'Основной бренд компании: кефир, сметана, творог, йогурт и курт',
@@ -150,6 +153,7 @@ window.DEKMY.brands = [
   },
   {
     id: 'legkoe-utro',
+    logo: 'brands/legkoe-utro.webp',
     name: 'Лёгкое утро',
     note: {
       ru: 'Деревенская линейка: творог и кефир в мягкой упаковке',
@@ -158,6 +162,7 @@ window.DEKMY.brands = [
   },
   {
     id: 'millo',
+    logo: 'brands/millo.webp',
     name: 'Millo',
     note: {
       ru: 'Семейный формат: айран, кефир и живые йогурты по 500–900 г',
@@ -166,6 +171,7 @@ window.DEKMY.brands = [
   },
   {
     id: 'ulino',
+    logo: 'brands/ulino.webp',
     name: 'ULINO',
     note: {
       ru: 'Сметана и питьевые йогурты в премиальной упаковке',
@@ -241,6 +247,7 @@ window.DEKMY.products = [
 window.DEKMY.iceCreamBrands = [
   {
     id: 'darina',
+    logo: 'brands/darina.webp',
     name: 'Дарина',
     note: {
       ru: 'Мороженое в вафельных стаканчиках: молочное и пломбир по 60 г',
@@ -249,6 +256,7 @@ window.DEKMY.iceCreamBrands = [
   },
   {
     id: 'kubanskaya-zorka',
+    logo: 'brands/kubanskaya-zorka.webp',
     name: 'Кубанская зорька',
     note: {
       ru: 'Пломбир пяти вкусов в стаканчиках по 60 г и вёдрах по 600 г',
@@ -481,6 +489,9 @@ window.DEKMY.strings = {
     'icecream.coverAlt': 'Каталог мороженого DEKMY — обложка',
 
     'brands.eyebrow': 'Бренды',
+    'brands.marquee': 'Логотипы брендов компании',
+    'brands.pause': 'Остановить',
+    'brands.play': 'Продолжить',
     'brands.title': 'Шесть брендов одного производства',
     'brands.lead':
       'Помимо DEKMY компания выпускает продукцию под брендами «Лёгкое утро», Millo, ULINO, «Дарина» и «Кубанская зорька».',
@@ -602,6 +613,9 @@ window.DEKMY.strings = {
     'icecream.coverAlt': 'DEKMY балмұздақ каталогы — мұқабасы',
 
     'brands.eyebrow': 'Брендтер',
+    'brands.marquee': 'Компания брендтерінің логотиптері',
+    'brands.pause': 'Тоқтату',
+    'brands.play': 'Жалғастыру',
     'brands.title': 'Бір өндірістің алты бренді',
     'brands.lead':
       'DEKMY-дан бөлек компания «Лёгкое утро», Millo, ULINO, «Дарина» және «Кубанская зорька» брендтерімен өнім шығарады.',
