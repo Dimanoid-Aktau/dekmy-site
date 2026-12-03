@@ -302,20 +302,22 @@ a { color: inherit; text-decoration: none; }
 /* ---------- hero ---------- */
 .hero {
   position: relative;
+  /* Width of the scene; the copy is capped at 44%, so they never meet. */
+  --hero-art: 54% auto;
   padding-top: calc(var(--header-h) + clamp(2.5rem, 7vw, 5.5rem));
   padding-bottom: clamp(8rem, 15vw, 13rem);
-  /* The artwork is laid across the full width and anchored to the bottom,
-     never `cover`: the hero stays about 1000px tall at every width, so cover
-     would scale the 16:9 art up and slide its white shapes left under the
-     copy -- measured 312px behind the headline at 1024px wide. At 100% width
-     the shapes always begin at 49% of the hero, which the copy never reaches.
-     The gradient repeats the colours of the artwork's own top edge, sampled
-     every 10%, so the fill above it has no visible seam. */
+  /* The scene is a flat-colour SVG over a CSS gradient, not one flattened
+     bitmap: an 8-bit JPEG could not hold this shallow a ramp and banded into
+     visible steps. The gradient is fitted to the artwork it replaces, whose
+     background was read at 2932 points and the ellipse below fitted to them,
+     to a mean error of 4.6 of 255 per channel. The browser dithers it, so
+     there are no steps. The SVG sits flush against the right edge and scales
+     with the hero. */
   background:
-    url('../img/hero/landscape.webp') right bottom / 100% auto no-repeat,
-    linear-gradient(90deg,
-      #00205a 0%, #00205a 20%, #012362 30%, #022a68 40%, #023578 50%,
-      #0f4187 60%, #1b4c97 70%, #2455a2 80%, #275aa9 90%, #2556a3 100%);
+    url('../img/hero/landscape.svg') right bottom / var(--hero-art) no-repeat,
+    radial-gradient(60% 110% at 92% 18%,
+      #2c5eaf 0%, #2859a8 12%, #24529f 25%, #1e4b95 38%, #19438a 50%,
+      #133b7f 62%, #0d3273 75%, #072967 88%, #00205a 100%);
   color: var(--white);
   overflow: hidden;
 }
@@ -988,6 +990,14 @@ a { color: inherit; text-decoration: none; }
   }
   .site-nav__link::after { display: none; }
 
+  /* No room beside the copy here, so the scene drops below it: the hero is
+     given back exactly the height the scene takes, plus the room the wave
+     overlaps, or the mountains come up behind the three figures. */
+  .hero {
+    --hero-art: 96% auto;
+    padding-bottom: calc(96vw / 1.25 + 9rem);
+    background-position: right bottom 4.5rem, 0 0;
+  }
   .hero__copy { max-width: none; }
   .hero__scroll { display: none; }
   .filters__label { min-width: 100%; }
