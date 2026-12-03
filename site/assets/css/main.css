@@ -276,7 +276,7 @@ a { color: inherit; text-decoration: none; }
 }
 .lang-switch__btn[aria-pressed='true'] { background: var(--red); color: var(--white); }
 
-.site-header__phone {
+.site-header__mail {
   display: inline-flex;
   align-items: center;
   gap: .45rem;
@@ -286,7 +286,7 @@ a { color: inherit; text-decoration: none; }
   color: var(--white);
   white-space: nowrap;
 }
-.site-header__phone svg { width: 18px; height: 18px; fill: currentColor; }
+.site-header__mail svg { width: 18px; height: 18px; fill: currentColor; }
 
 .burger {
   display: none;
@@ -1142,15 +1142,15 @@ a { color: inherit; text-decoration: none; }
 }
 
 /* Between the burger breakpoint and the full header the seven labels, the
-   language pair and the printed number no longer fit on one line: the longest
+   language pair and the printed address no longer fit on one line: the longest
    label used to wrap onto a second row and push the header out of shape. The
-   number keeps its icon, which is the same tel: link. The bound is set by
-   Kazakh, whose labels are the wider pair: measured, the printed number needs
-   1185px there against 1065px in Russian. */
+   address keeps its icon, which is the same mailto: link. The bound was
+   measured with the phone number that used to sit here; info@dekmy.com is
+   shorter, so it holds with room to spare. */
 @media (max-width: 1180px) {
   .site-nav__list { gap: clamp(.65rem, 1.5vw, 1.1rem); }
-  .site-header__phone span { display: none; }
-  .site-header__phone {
+  .site-header__mail span { display: none; }
+  .site-header__mail {
     padding: .55rem;
     border-radius: var(--r-sm);
     background: rgba(255, 255, 255, .16);
