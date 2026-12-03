@@ -652,28 +652,32 @@ a { color: inherit; text-decoration: none; }
 .tag--fat { background: #fdeaea; color: var(--red-dark); }
 
 /* ---------- ice cream ---------- */
+/* The photo spans the card and the figures sit under it, so the card has no
+   padding of its own: the image reaches the rounded corners, which `overflow`
+   is what clips it to. */
 .iceIntro {
-  display: grid;
-  grid-template-columns: minmax(0, 280px) minmax(0, 1fr);
-  gap: clamp(1.5rem, 4vw, 3rem);
-  align-items: center;
+  overflow: hidden;
   margin-bottom: clamp(2.5rem, 5vw, 4rem);
-  padding: clamp(1.1rem, 2.5vw, 1.8rem);
   border: 1px solid var(--line);
   border-radius: var(--r-md);
   background: var(--white);
   box-shadow: var(--shadow-sm);
 }
-.iceIntro__cover {
+/* Cropped to a band rather than shown at its full 16:9: the photo is dark and
+   near-empty along the top, and anchoring the bottom keeps the cone whole. */
+.iceIntro__photo {
   display: block;
   width: 100%;
-  height: auto;
-  border-radius: var(--r-sm);
+  aspect-ratio: 1800 / 860;
+  object-fit: cover;
+  object-position: 50% 100%;
+  background: #0d0f14;
 }
 .iceIntro__stats {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: clamp(1rem, 2.5vw, 2.25rem);
+  padding: clamp(1.4rem, 3vw, 2.25rem);
 }
 .iceIntro__statValue {
   font-family: var(--font-display);
@@ -1132,9 +1136,8 @@ a { color: inherit; text-decoration: none; }
   }
   .hero__copy { max-width: none; }
   .hero__scroll { display: none; }
-  .iceIntro { grid-template-columns: minmax(0, 1fr); justify-items: center; }
-  .iceIntro__cover { max-width: 320px; }
-  .iceIntro__stats { width: 100%; }
+  /* Taller crop on a phone: a 2:1 band would leave the cone a thumbnail. */
+  .iceIntro__photo { aspect-ratio: 4 / 3; }
   .filters__label { min-width: 100%; }
   .catGrid { --cat-cols: 2; }
 }
@@ -1146,6 +1149,8 @@ a { color: inherit; text-decoration: none; }
 
 @media (max-width: 560px) {
   .hero__stats { grid-template-columns: minmax(0, 1fr); gap: 1.1rem; text-align: left; }
+  /* "3,2–15 %" is far wider than a third of a phone, so the figures stack. */
+  .iceIntro__stats { grid-template-columns: minmax(0, 1fr); gap: 1.1rem; }
   .hero__actions .btn { width: 100%; }
   /* Tighter gap so two columns still fit a 375 px phone inside the gutters. */
   .prodGrid { --prod-gap: .75rem; }
