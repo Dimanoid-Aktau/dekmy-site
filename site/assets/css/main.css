@@ -163,6 +163,12 @@ a { color: inherit; text-decoration: none; }
 }
 .sectionHead__lead--light { color: rgba(255, 255, 255, .82); }
 
+/* Эти три секции открываются по центру полосы. */
+#categories .sectionHead,
+#catalog .sectionHead,
+#icecream .sectionHead { margin-inline: auto; text-align: center; }
+#icecream .iceFacts { justify-content: center; }
+
 /* ---------- buttons ---------- */
 .btn {
   display: inline-flex;
