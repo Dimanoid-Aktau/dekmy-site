@@ -29,6 +29,9 @@
  * @property {LocalizedText} name
  * @property {LocalizedText} blurb
  * @property {string}        cover     Basename of the category cover image.
+ * @property {string}       [href]     Set when the category has a section of
+ *   its own: the card links there instead of filtering the catalog, and the
+ *   category is left out of the catalog's filter chips.
  *
  * @typedef {object} Brand
  * @property {string}         id
@@ -118,6 +121,16 @@ window.DEKMY.categories = [
       kk: '30-дан 120 г-ға дейінгі дәстүрлі және ысталған құрт',
     },
     cover: 'kurt',
+  },
+  {
+    id: 'icecream',
+    name: { ru: 'Мороженое', kk: 'Балмұздақ' },
+    blurb: {
+      ru: 'Пломбир, эскимо, рожки, стаканчики и ведёрки трёх брендов',
+      kk: 'Үш брендтің пломбирі, эскимосы, мүйізшелері, стақандары мен шелектері',
+    },
+    cover: 'icecream',
+    href: '#icecream',
   },
 ];
 
@@ -256,7 +269,7 @@ window.DEKMY.iceCreamBrands = [
  */
 window.DEKMY.iceCream = [
   {
-    id: 'ic02', page: 2, brandId: 'dekmy',
+    id: 'ic02', page: 2, categoryId: 'icecream', brandId: 'dekmy',
     name: { ru: 'Пломбир', kk: 'Пломбир' },
     variants: [
       { ru: 'Клубничный', kk: 'Құлпынай' },
@@ -266,7 +279,7 @@ window.DEKMY.iceCream = [
     packs: ['85 г'], fat: ['12 %'],
   },
   {
-    id: 'ic03', page: 3, brandId: 'dekmy',
+    id: 'ic03', page: 3, categoryId: 'icecream', brandId: 'dekmy',
     name: { ru: 'Пломбир', kk: 'Пломбир' },
     variants: [
       { ru: 'Фисташковый', kk: 'Пісте' },
@@ -275,7 +288,7 @@ window.DEKMY.iceCream = [
     packs: ['85 г'], fat: ['12 %'],
   },
   {
-    id: 'ic04', page: 4, brandId: 'dekmy',
+    id: 'ic04', page: 4, categoryId: 'icecream', brandId: 'dekmy',
     name: { ru: 'Эскимо пломбир', kk: 'Эскимо пломбир' },
     variants: [
       { ru: 'На сливках, 60 г', kk: 'Кілегейде, 60 г' },
@@ -285,7 +298,7 @@ window.DEKMY.iceCream = [
     packs: ['60 г', '70 г'], fat: ['15 %'],
   },
   {
-    id: 'ic05', page: 5, brandId: 'dekmy',
+    id: 'ic05', page: 5, categoryId: 'icecream', brandId: 'dekmy',
     name: { ru: '«Бонжур» пломбир в вафельном рожке', kk: '«Бонжур» вафли мүйізшесіндегі пломбир' },
     variants: [
       { ru: 'Ванильный с клубничным джемом, в шоколадной глазури', kk: 'Шоколад глазуріндегі құлпынай джемі салынған ванильді' },
@@ -293,7 +306,7 @@ window.DEKMY.iceCream = [
     packs: ['70 г'], fat: ['15 %'],
   },
   {
-    id: 'ic06', page: 6, brandId: 'dekmy',
+    id: 'ic06', page: 6, categoryId: 'icecream', brandId: 'dekmy',
     name: { ru: 'Пломбир «Снек-Айс»', kk: '«Снек-Айс» пломбирі' },
     variants: [
       { ru: 'Со вкусом ванили, в шоколадном печенье', kk: 'Шоколадты печеньедегі ваниль дәмді' },
@@ -301,7 +314,7 @@ window.DEKMY.iceCream = [
     packs: ['60 г'], fat: ['12 %'],
   },
   {
-    id: 'ic07', page: 7, brandId: 'dekmy',
+    id: 'ic07', page: 7, categoryId: 'icecream', brandId: 'dekmy',
     name: { ru: 'Мороженое «Фруктовый кефир»', kk: '«Жидек айраны» балмұздағы' },
     variants: [
       { ru: 'Клубничный', kk: 'Құлпынай' },
@@ -309,7 +322,7 @@ window.DEKMY.iceCream = [
     packs: ['60 г'], fat: ['3,2 %'],
   },
   {
-    id: 'ic08', page: 8, brandId: 'dekmy',
+    id: 'ic08', page: 8, categoryId: 'icecream', brandId: 'dekmy',
     name: { ru: 'Пломбир в вафельном стаканчике', kk: 'Вафли стақандағы пломбир' },
     variants: [
       { ru: 'С ароматом колы', kk: 'Кола хош иісті' },
@@ -317,7 +330,7 @@ window.DEKMY.iceCream = [
     packs: ['85 г'], fat: ['12 %'],
   },
   {
-    id: 'ic09', page: 9, brandId: 'dekmy',
+    id: 'ic09', page: 9, categoryId: 'icecream', brandId: 'dekmy',
     name: { ru: 'Пломбир «ГОСТ» с ароматом ванили', kk: 'Ваниль хош иісті «ГОСТ» пломбирі' },
     variants: [
       { ru: 'Вафельный стаканчик, 80 г', kk: 'Вафли стақанша, 80 г' },
@@ -326,7 +339,7 @@ window.DEKMY.iceCream = [
     packs: ['80 г', '110 г'], fat: ['12 %'],
   },
   {
-    id: 'ic10', page: 10, brandId: 'dekmy',
+    id: 'ic10', page: 10, categoryId: 'icecream', brandId: 'dekmy',
     name: { ru: 'Пломбир с ароматом ванили', kk: 'Ваниль хош иісті пломбир' },
     variants: [
       { ru: 'Мягкая упаковка', kk: 'Жұмсақ қаптама' },
@@ -334,7 +347,7 @@ window.DEKMY.iceCream = [
     packs: ['1000 г'], fat: ['12 %'],
   },
   {
-    id: 'ic11', page: 11, brandId: 'darina',
+    id: 'ic11', page: 11, categoryId: 'icecream', brandId: 'darina',
     name: { ru: 'Мороженое в вафельном стаканчике', kk: 'Вафли стақаншадағы балмұздақ' },
     variants: [
       { ru: 'Молочное, 6 %', kk: 'Сүтті, 6 %' },
@@ -343,7 +356,7 @@ window.DEKMY.iceCream = [
     packs: ['60 г'], fat: ['6 %', '12 %'],
   },
   {
-    id: 'ic12', page: 12, brandId: 'kubanskaya-zorka',
+    id: 'ic12', page: 12, categoryId: 'icecream', brandId: 'kubanskaya-zorka',
     name: { ru: 'Пломбир', kk: 'Пломбир' },
     variants: [
       { ru: 'Фисташковый', kk: 'Пісте' },
@@ -353,7 +366,7 @@ window.DEKMY.iceCream = [
     packs: ['60 г'], fat: ['12 %'],
   },
   {
-    id: 'ic13', page: 13, brandId: 'kubanskaya-zorka',
+    id: 'ic13', page: 13, categoryId: 'icecream', brandId: 'kubanskaya-zorka',
     name: { ru: 'Пломбир', kk: 'Пломбир' },
     variants: [
       { ru: 'Шоколадный', kk: 'Шоколад' },
@@ -362,7 +375,7 @@ window.DEKMY.iceCream = [
     packs: ['60 г'], fat: ['12 %'],
   },
   {
-    id: 'ic14', page: 14, brandId: 'kubanskaya-zorka',
+    id: 'ic14', page: 14, categoryId: 'icecream', brandId: 'kubanskaya-zorka',
     name: { ru: 'Мороженое, ведёрко', kk: 'Балмұздақ шелегі' },
     variants: [
       { ru: 'Шоколадное', kk: 'Шоколад' },
@@ -423,7 +436,7 @@ window.DEKMY.strings = {
       'Работаем с сетями и дистрибьюторами напрямую, без посредников: от производства до полки.',
 
     'categories.eyebrow': 'Продукция',
-    'categories.title': 'Семь категорий продукции',
+    'categories.title': 'Восемь категорий продукции',
     'categories.lead':
       'Каждая группа — отдельное направление производства со своей рецептурой и линейкой упаковки.',
     'categories.view': 'Смотреть',
@@ -544,7 +557,7 @@ window.DEKMY.strings = {
       'Желілер мен дистрибьюторлармен делдалсыз, тікелей жұмыс істейміз: өндірістен сөреге дейін.',
 
     'categories.eyebrow': 'Өнімдер',
-    'categories.title': 'Өнімнің жеті санаты',
+    'categories.title': 'Өнімнің сегіз санаты',
     'categories.lead':
       'Әр топ — өз рецептурасы мен қаптама желісі бар жеке өндіріс бағыты.',
     'categories.view': 'Қарау',

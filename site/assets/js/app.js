@@ -56,17 +56,14 @@
     var categoryIds = data.categories.map(function (category) { return category.id; });
     var brandIds = data.allBrands.map(function (brand) { return brand.id; });
 
-    data.products.forEach(function (product) {
-      if (categoryIds.indexOf(product.categoryId) === -1) {
-        throw new Error('DEKMY: product ' + product.id + ' has unknown category ' + product.categoryId);
-      }
-    });
-
     data.itemsById = Object.create(null);
     data.photoFolder = Object.create(null);
 
     [['products', data.products], ['icecream', data.iceCream]].forEach(function (entry) {
       entry[1].forEach(function (item) {
+        if (categoryIds.indexOf(item.categoryId) === -1) {
+          throw new Error('DEKMY: item ' + item.id + ' has unknown category ' + item.categoryId);
+        }
         if (brandIds.indexOf(item.brandId) === -1) {
           throw new Error('DEKMY: item ' + item.id + ' has unknown brand ' + item.brandId);
         }
@@ -220,13 +217,15 @@
     return count + ' ' + forms[catalog.pluralIndex(language, count)];
   }
 
-  /** @param {string} categoryId @returns {object} */
-  function categoryById(categoryId) {
-    var found = catalog.categories.filter(function (category) { return category.id === categoryId; })[0];
-    if (!found) {
-      throw new Error('DEKMY: unknown category ' + categoryId);
-    }
-    return found;
+  /**
+   * Categories the catalog can filter by: those without a section of their own.
+   * A chip for one of those would always come back empty, since the catalog
+   * lists dairy products only.
+   *
+   * @returns {object[]}
+   */
+  function filterableCategories() {
+    return catalog.categories.filter(function (category) { return !category.href; });
   }
 
   /** @param {string} brandId @returns {object} */
@@ -238,10 +237,14 @@
     return found;
   }
 
-  /** @param {string} categoryId @returns {number} */
+  /**
+   * Positions a category has across the whole range, dairy and ice cream.
+   * @param {string} categoryId
+   * @returns {number}
+   */
   function countByCategory(categoryId) {
-    return catalog.products.filter(function (product) {
-      return product.categoryId === categoryId;
+    return catalog.products.concat(catalog.iceCream).filter(function (item) {
+      return item.categoryId === categoryId;
     }).length;
   }
 
@@ -324,11 +327,15 @@
         decoding: 'async',
       });
 
-      var link = el('a', {
-        class: 'catCard__link',
-        href: '#catalog',
-        'data-category-jump': category.id,
-      }, [category.name[language]]);
+      /* A category with a section of its own links straight to it; the rest
+         jump to the catalog with that category already selected. */
+      var link = category.href
+        ? el('a', { class: 'catCard__link', href: category.href }, [category.name[language]])
+        : el('a', {
+          class: 'catCard__link',
+          href: '#catalog',
+          'data-category-jump': category.id,
+        }, [category.name[language]]);
 
       var card = el('li', { class: 'catCard reveal', 'data-reveal-step': String(index % 4) }, [
         el('div', { class: 'catCard__media' }, [
@@ -388,7 +395,7 @@
     nodes.categoryFilters.appendChild(
       filterChip(ALL, t('catalog.all'), 'category', activeCategory === ALL)
     );
-    catalog.categories.forEach(function (category) {
+    filterableCategories().forEach(function (category) {
       nodes.categoryFilters.appendChild(
         filterChip(category.id, category.name[language], 'category', activeCategory === category.id)
       );

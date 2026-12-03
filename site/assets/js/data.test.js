@@ -24,7 +24,7 @@ const LANGUAGES = ['ru', 'kk'];
    the noun has to agree with the number. Pinning them here means a dataset
    change fails the build instead of quietly producing "6 бренда". */
 const EXPECTED_PRODUCT_COUNT = 51;
-const EXPECTED_CATEGORY_COUNT = 7;
+const EXPECTED_CATEGORY_COUNT = 8;
 const EXPECTED_BRAND_COUNT = 4;
 const EXPECTED_ICE_CREAM_COUNT = 13;
 const EXPECTED_ICE_CREAM_BRAND_COUNT = 2;
@@ -114,6 +114,24 @@ function checkTaxonomyLocalization() {
       assert.ok(category.blurb[languageCode], `category ${category.id}: missing ${languageCode} blurb`);
     }
     assert.ok(category.cover, `category ${category.id}: missing cover image name`);
+
+    const cover = path.join(IMAGES, 'categories', `${category.cover}.webp`);
+    assert.ok(fs.existsSync(cover), `missing cover: assets/img/categories/${category.cover}.webp`);
+
+    if (category.href !== undefined) {
+      assert.match(category.href, /^#[a-z-]+$/, `category ${category.id}: bad href`);
+    }
+  }
+
+  /* A category the catalog cannot filter by must have a section of its own,
+     and one it can filter by must have products behind the chip. */
+  for (const category of data.categories) {
+    const inCatalog = data.products.filter((p) => p.categoryId === category.id).length;
+    if (category.href) {
+      assert.equal(inCatalog, 0, `category ${category.id}: links away but holds dairy products`);
+    } else {
+      assert.ok(inCatalog > 0, `category ${category.id}: filter chip would always be empty`);
+    }
   }
 
   for (const brand of data.brands) {
@@ -124,11 +142,12 @@ function checkTaxonomyLocalization() {
   }
 }
 
-/** Every ice cream must resolve to a real brand, with a unique id. */
+/** Every ice cream must resolve to a real category and brand, with a unique id. */
 function checkIceCream() {
   const brandIds = new Set(
     [...data.brands, ...data.iceCreamBrands].map((brand) => brand.id)
   );
+  const categoryIds = new Set(data.categories.map((category) => category.id));
   const productIds = new Set(data.products.map((product) => product.id));
 
   assert.equal(data.iceCream.length, EXPECTED_ICE_CREAM_COUNT);
@@ -136,6 +155,7 @@ function checkIceCream() {
 
   const seenIds = new Set();
   for (const item of data.iceCream) {
+    assert.ok(categoryIds.has(item.categoryId), `${item.id}: bad category ${item.categoryId}`);
     assert.ok(brandIds.has(item.brandId), `${item.id}: bad brand ${item.brandId}`);
     assert.ok(!seenIds.has(item.id), `${item.id}: duplicate ice-cream id`);
     assert.ok(!productIds.has(item.id), `${item.id}: id already used by a product`);
