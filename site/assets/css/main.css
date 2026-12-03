@@ -417,6 +417,15 @@ a { color: inherit; text-decoration: none; }
 .wave--toTint  { --wave-front: var(--tint); --wave-back: rgba(238, 243, 253, .38); }
 
 /* ---------- pillars (01-04) ---------- */
+/* The heading holds the left column and the four points stand beside it,
+   centred against each other, as in the ice-cream block. */
+.aboutGrid {
+  display: grid;
+  grid-template-columns: minmax(0, .82fr) minmax(0, 1.18fr);
+  align-items: center;
+  gap: clamp(2rem, 4vw, 3.5rem);
+}
+.aboutGrid .sectionHead { max-width: none; margin-bottom: 0; }
 .pillars {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
@@ -1150,6 +1159,7 @@ a { color: inherit; text-decoration: none; }
     grid-template-columns: minmax(0, 1fr);
     grid-template-areas: "head" "photo" "stats";
   }
+  .aboutGrid { grid-template-columns: minmax(0, 1fr); }
   .iceIntro__copy { display: contents; }
   .iceIntro .sectionHead { grid-area: head; }
   .iceIntro__photo { grid-area: photo; width: min(100%, 28rem); margin-inline: auto; }
