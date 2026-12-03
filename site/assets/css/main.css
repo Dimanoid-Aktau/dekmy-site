@@ -304,29 +304,25 @@ a { color: inherit; text-decoration: none; }
   position: relative;
   padding-top: calc(var(--header-h) + clamp(2.5rem, 7vw, 5.5rem));
   padding-bottom: clamp(8rem, 15vw, 13rem);
-  background: linear-gradient(155deg, var(--navy-deep) 0%, var(--navy) 48%, var(--navy-700) 100%);
+  /* The artwork is laid across the full width and anchored to the bottom,
+     never `cover`: the hero stays about 1000px tall at every width, so cover
+     would scale the 16:9 art up and slide its white shapes left under the
+     copy -- measured 312px behind the headline at 1024px wide. At 100% width
+     the shapes always begin at 49% of the hero, which the copy never reaches.
+     The gradient repeats the colours of the artwork's own top edge, sampled
+     every 10%, so the fill above it has no visible seam. */
+  background:
+    url('../img/hero/landscape.webp') right bottom / 100% auto no-repeat,
+    linear-gradient(90deg,
+      #00205a 0%, #00205a 20%, #012362 30%, #022a68 40%, #023578 50%,
+      #0f4187 60%, #1b4c97 70%, #2455a2 80%, #275aa9 90%, #2556a3 100%);
   color: var(--white);
   overflow: hidden;
 }
-.hero__glow {
-  position: absolute;
-  top: -20%;
-  right: -10%;
-  width: 70vw;
-  height: 70vw;
-  max-width: 900px;
-  max-height: 900px;
-  background: radial-gradient(circle, rgba(126, 151, 216, .45), transparent 62%);
-  pointer-events: none;
-}
+.hero__inner { position: relative; }
 
-.hero__inner {
-  position: relative;
-  display: grid;
-  grid-template-columns: minmax(0, 1.05fr) minmax(0, .95fr);
-  gap: clamp(2rem, 5vw, 4.5rem);
-  align-items: center;
-}
+/* Kept clear of the artwork, whose white shapes begin at 49% of the hero. */
+.hero__copy { max-width: min(42rem, 44%); }
 
 .hero__title {
   font-size: clamp(2.4rem, 1.2rem + 4.8vw, 4.75rem);
@@ -362,34 +358,6 @@ a { color: inherit; text-decoration: none; }
   color: rgba(255, 255, 255, .72);
 }
 
-/* Stacked photo pair: the back card slides out as the block enters view. */
-.hero__media {
-  position: relative;
-  display: grid;
-  place-items: center;
-}
-.hero__card {
-  border-radius: var(--r-lg);
-  box-shadow: var(--shadow-lg);
-  object-fit: cover;
-}
-.hero__card--front {
-  position: relative;
-  z-index: 2;
-  width: min(100%, 420px);
-  aspect-ratio: 3 / 4;
-  transform: rotate(-2deg);
-}
-.hero__card--back {
-  position: absolute;
-  z-index: 1;
-  width: min(74%, 310px);
-  aspect-ratio: 3 / 4;
-  transform:
-    translate3d(calc(var(--slide, 0) * 52%), calc(var(--slide, 0) * -16%), 0)
-    rotate(calc(2deg + var(--slide, 0) * 6deg));
-  transition: transform .9s var(--ease);
-}
 
 .hero__scroll {
   position: absolute;
@@ -972,14 +940,11 @@ a { color: inherit; text-decoration: none; }
 
 /* ---------- responsive ---------- */
 @media (max-width: 1080px) {
-  .hero__inner,
   .quality__inner,
   .contacts { grid-template-columns: minmax(0, 1fr); }
   .catGrid { --cat-cols: 3; }
   .prodGrid { --prod-cols: 3; }
 
-  /* Keep the headline above the fold: copy first, photography after. */
-  .hero__media { max-width: 420px; margin-inline: auto; margin-top: clamp(2rem, 6vw, 3rem); }
   .quality__visual { max-width: 420px; margin-inline: auto; }
   .site-footer__inner { grid-template-columns: minmax(0, 1fr); }
   .site-footer__legal { text-align: left; }
@@ -1023,6 +988,7 @@ a { color: inherit; text-decoration: none; }
   }
   .site-nav__link::after { display: none; }
 
+  .hero__copy { max-width: none; }
   .hero__scroll { display: none; }
   .filters__label { min-width: 100%; }
   .catGrid { --cat-cols: 2; }
@@ -1054,6 +1020,7 @@ a { color: inherit; text-decoration: none; }
      the same gutter. The nav keeps its margin-left: auto and so stays where
      the row puts it. */
   #catalog > .shell,
+  .hero__inner,
   .site-header__inner { max-width: 1834px; }
   .prodGrid { --prod-cols: 6; }
 
@@ -1084,7 +1051,6 @@ a { color: inherit; text-decoration: none; }
     transition-duration: .001ms !important;
   }
   .reveal { opacity: 1; transform: none; }
-  .hero__card--back { transform: translate3d(48%, -14%, 0) rotate(6deg); }
   /* Show the ring complete instead of waiting for a draw that never runs. */
   .qualityRing__progress { stroke-dashoffset: 0; }
   .qualityRing__node { opacity: 1; transform: none; }

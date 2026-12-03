@@ -706,64 +706,6 @@
     });
   }
 
-  // ---------------------------------------------------------------- slide pairs
-
-  /**
-   * Drive the `--slide` custom property of stacked image pairs from scroll
-   * position, so the back photo slides out from behind the front one as the
-   * block travels through the viewport.
-   */
-  function bindSlidePairs() {
-    var pairs = Array.prototype.slice.call(document.querySelectorAll('[data-slide-pair]'));
-    if (!pairs.length || reduceMotion.matches) {
-      return;
-    }
-
-    var active = [];
-    var ticking = false;
-
-    function update() {
-      ticking = false;
-      var viewportHeight = window.innerHeight;
-      active.forEach(function (pair) {
-        var box = pair.getBoundingClientRect();
-        // 0 when the block's top edge reaches the bottom of the viewport,
-        // 1 once it has travelled 55 % of the viewport height upward.
-        var travelled = viewportHeight - box.top;
-        var progress = Math.max(0, Math.min(1, travelled / (viewportHeight * 0.85)));
-        var back = pair.querySelector('[data-slide-back]');
-        if (back) {
-          back.style.setProperty('--slide', progress.toFixed(3));
-        }
-      });
-    }
-
-    function requestUpdate() {
-      if (!ticking) {
-        ticking = true;
-        window.requestAnimationFrame(update);
-      }
-    }
-
-    var visibility = new IntersectionObserver(function (entries) {
-      entries.forEach(function (entry) {
-        var index = active.indexOf(entry.target);
-        if (entry.isIntersecting && index === -1) {
-          active.push(entry.target);
-        } else if (!entry.isIntersecting && index !== -1) {
-          active.splice(index, 1);
-        }
-      });
-      requestUpdate();
-    }, { rootMargin: '20% 0px 20% 0px' });
-
-    pairs.forEach(function (pair) { visibility.observe(pair); });
-
-    window.addEventListener('scroll', requestUpdate, { passive: true });
-    window.addEventListener('resize', requestUpdate, { passive: true });
-    requestUpdate();
-  }
-
   // ---------------------------------------------------------------- chrome
 
   function bindHeader() {
@@ -841,7 +783,6 @@
   bindHeader();
   bindActiveNav();
   bindCounters();
-  bindSlidePairs();
   observeReveals();
 
   // The two image grids render last so their lazy loading actually applies.

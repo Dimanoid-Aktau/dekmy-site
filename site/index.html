@@ -24,6 +24,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@600;700;800;900&family=Inter:wght@400;500;600&display=swap">
+<link rel="preload" as="image" href="assets/img/hero/landscape.webp" fetchpriority="high">
 <link rel="stylesheet" href="assets/css/main.css">
 </head>
 
@@ -78,8 +79,6 @@
 
   <!-- ───────────────────────── hero ───────────────────────── -->
   <section class="hero" aria-labelledby="heroTitle">
-    <div class="hero__glow" aria-hidden="true"></div>
-
     <div class="shell hero__inner">
       <div class="hero__copy">
         <p class="eyebrow eyebrow--light reveal" data-i18n="hero.eyebrow">Millina Food Production Company</p>
@@ -110,15 +109,6 @@
             <dd class="hero__statLabel" data-i18n="hero.statBrands">бренда холдинга</dd>
           </div>
         </dl>
-      </div>
-
-      <!-- Two stacked photos: the back card slides out from behind on scroll. -->
-      <div class="hero__media" data-slide-pair>
-        <img class="hero__card hero__card--back" data-slide-back
-             src="assets/img/hero/card-b.webp" width="900" height="1300" alt="" aria-hidden="true" loading="eager" decoding="async">
-        <img class="hero__card hero__card--front"
-             src="assets/img/hero/card-a.webp" width="900" height="1300"
-             alt="Живой йогурт DEKMY в стаканах по 300 г" loading="eager" decoding="async" fetchpriority="high">
       </div>
     </div>
 
