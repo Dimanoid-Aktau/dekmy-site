@@ -338,13 +338,36 @@ a { color: inherit; text-decoration: none; }
   /* Lifted clear of the wave, which is drawn over the foot of the hero and
      was cutting the cows and the fence off along its edge. */
   background:
-    url('../img/hero/landscape.svg')
-      right bottom calc(var(--wave-h) + 1.25rem) / var(--hero-art) no-repeat,
     radial-gradient(60% 110% at 92% 18%,
       #2c5eaf 0%, #2859a8 12%, #24529f 25%, #1e4b95 38%, #19438a 50%,
       #133b7f 62%, #0d3273 75%, #072967 88%, #00205a 100%);
   color: var(--white);
   overflow: hidden;
+}
+
+/* Рисунок вынесен из фона секции в свой слой: маску можно двигать только по
+   всему элементу, а градиент и текст должны остаться на месте. При загрузке
+   маска уезжает вправо, и пейзаж проявляется слева направо с мягким краем. */
+.hero::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background:
+    url('../img/hero/landscape.svg')
+      right bottom calc(var(--wave-h) + 1.25rem) / var(--hero-art) no-repeat;
+  -webkit-mask-image: linear-gradient(90deg, #000 0 50%, transparent 66%);
+          mask-image: linear-gradient(90deg, #000 0 50%, transparent 66%);
+  -webkit-mask-size: 200% 100%;
+          mask-size: 200% 100%;
+  -webkit-mask-repeat: no-repeat;
+          mask-repeat: no-repeat;
+  animation: heroReveal 1.6s var(--ease) .25s both;
+}
+@keyframes heroReveal {
+  from { -webkit-mask-position: 100% 0; mask-position: 100% 0; }
+  to   { -webkit-mask-position: 0 0;    mask-position: 0 0; }
 }
 .hero__inner { position: relative; }
 
@@ -1234,4 +1257,6 @@ a { color: inherit; text-decoration: none; }
   /* Hold the strip on the first copy of the list rather than letting the
      shortened animation snap it to the duplicate. */
   .brandMarquee__track { animation: none; transform: none; }
+  /* Пейзаж показываем сразу: проявление слева направо здесь ни к чему. */
+  .hero::before { animation: none; -webkit-mask-image: none; mask-image: none; }
 }
