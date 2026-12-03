@@ -486,7 +486,6 @@ window.DEKMY.strings = {
     'icecream.statPositions': 'позиций мороженого',
     'icecream.statBrands': 'бренда в линейке',
     'icecream.statFat': 'жирность пломбира',
-    'icecream.coverAlt': 'Мороженое DEKMY: пломбир, ягоды, шоколад и фисташки',
 
     'brands.eyebrow': 'Бренды',
     'brands.marquee': 'Логотипы брендов компании',
@@ -608,7 +607,6 @@ window.DEKMY.strings = {
     'icecream.statPositions': 'балмұздақ атауы',
     'icecream.statBrands': 'желідегі бренд',
     'icecream.statFat': 'пломбир майлылығы',
-    'icecream.coverAlt': 'DEKMY балмұздағы: пломбир, жидек, шоколад және пісте',
 
     'brands.eyebrow': 'Брендтер',
     'brands.marquee': 'Компания брендтерінің логотиптері',

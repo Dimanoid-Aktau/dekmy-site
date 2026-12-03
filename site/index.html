@@ -276,45 +276,33 @@
   <!-- ──────────────────────── ice cream ──────────────────────── -->
   <section class="section section--tint section--waved" id="icecream" aria-labelledby="icecreamTitle">
     <div class="shell">
-      <div class="iceIntro">
-        <div class="iceIntro__copy">
-          <header class="sectionHead reveal">
-            <p class="eyebrow" data-i18n="icecream.eyebrow">Мороженое</p>
-            <h2 class="sectionHead__title" id="icecreamTitle" data-i18n="icecream.title">
-              Мороженое DEKMY
-            </h2>
-            <p class="sectionHead__lead" data-i18n="icecream.lead">
-              Отдельная линейка: пломбир в вафельных стаканчиках и рожках, эскимо в шоколадной
-              глазури, ведёрки по 600 г и мягкая упаковка на килограмм.
-            </p>
-          </header>
+      <header class="sectionHead">
+        <p class="eyebrow reveal" data-i18n="icecream.eyebrow">Мороженое</p>
+        <h2 class="sectionHead__title reveal" id="icecreamTitle" data-i18n="icecream.title">
+          Мороженое DEKMY
+        </h2>
+        <p class="sectionHead__lead reveal" data-i18n="icecream.lead">
+          Отдельная линейка: пломбир в вафельных стаканчиках и рожках, эскимо в шоколадной
+          глазури, ведёрки по 600 г и мягкая упаковка на килограмм.
+        </p>
 
-          <!-- Every figure is filled from the dataset, so none can drift from
-               the cards below. -->
-          <dl class="iceIntro__stats reveal">
-            <div class="iceIntro__stat">
-              <dt class="iceIntro__statValue" data-count-source="iceCream">0</dt>
-              <dd class="iceIntro__statLabel" data-i18n="icecream.statPositions">позиций мороженого</dd>
-            </div>
-            <div class="iceIntro__stat">
-              <dt class="iceIntro__statValue" data-count-source="iceCreamBrandsInUse">0</dt>
-              <dd class="iceIntro__statLabel" data-i18n="icecream.statBrands">бренда в линейке</dd>
-            </div>
-            <div class="iceIntro__stat">
-              <dt class="iceIntro__statValue" id="iceFatRange">—</dt>
-              <dd class="iceIntro__statLabel" data-i18n="icecream.statFat">жирность в линейке</dd>
-            </div>
-          </dl>
-        </div>
-
-        <img class="iceIntro__photo reveal" src="assets/img/icecream/intro.webp"
-             srcset="assets/img/icecream/intro@sm.webp 700w,
-                     assets/img/icecream/intro.webp 1116w"
-             sizes="(max-width: 900px) min(92vw, 28rem), min(32vw, 25rem)"
-             width="1116" height="1116" loading="lazy" decoding="async"
-             data-i18n-attr="alt" data-i18n="icecream.coverAlt"
-             alt="Мороженое DEKMY: пломбир, ягоды, шоколад и фисташки">
-      </div>
+        <!-- Every figure is filled from the dataset, so none can drift from
+             the cards below. -->
+        <dl class="iceFacts reveal">
+          <div class="iceFacts__item">
+            <dt class="iceFacts__value" data-count-source="iceCream">0</dt>
+            <dd class="iceFacts__label" data-i18n="icecream.statPositions">позиций мороженого</dd>
+          </div>
+          <div class="iceFacts__item">
+            <dt class="iceFacts__value" data-count-source="iceCreamBrandsInUse">0</dt>
+            <dd class="iceFacts__label" data-i18n="icecream.statBrands">бренда в линейке</dd>
+          </div>
+          <div class="iceFacts__item">
+            <dt class="iceFacts__value" id="iceFatRange">—</dt>
+            <dd class="iceFacts__label" data-i18n="icecream.statFat">жирность в линейке</dd>
+          </div>
+        </dl>
+      </header>
 
       <div class="iceBlocks" id="iceCreamBlocks"></div>
     </div>
