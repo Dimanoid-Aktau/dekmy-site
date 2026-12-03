@@ -1043,6 +1043,16 @@ a { color: inherit; text-decoration: none; }
   .prodCard__specs { font-size: .8rem; }
 }
 
+/* The catalog is the one block that gains from a shell wider than --shell: at
+   four columns a 1920px screen leaves roughly 340px empty on either side.
+   Past this width it runs six columns of the card at its current size, and the
+   shell is capped at exactly that so the cards do not grow instead:
+   6 x 269px card + 5 x 28px gap + 2 x 40px gutter = 1834px. */
+@media (min-width: 1834px) {
+  #catalog > .shell { max-width: 1834px; }
+  .prodGrid { --prod-cols: 6; }
+}
+
 /* ---------- motion preferences ---------- */
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
