@@ -811,7 +811,8 @@ a { color: inherit; text-decoration: none; }
 
 /* ---------- brands ---------- */
 /* The strip sits between two white sections, so the band itself — not a section
-   background — is what sets the brands apart from the text above and below. */
+   background — is what sets the brands apart from the text above and below.
+   It runs edge to edge, so it lives outside the shell and takes no gutter. */
 .brandMarquee {
   position: relative;
   overflow: hidden;
@@ -848,10 +849,8 @@ a { color: inherit; text-decoration: none; }
   /* 24s for one row of ~1150px is about 48px/s — the speed of the reference. */
   animation: brandMarquee 24s linear infinite;
 }
-/* Hover pauses it so a logo can be read; the button below does the same for
-   anyone not using a pointer. */
-.brandMarquee:hover .brandMarquee__track,
-.brandMarquee.is-paused .brandMarquee__track { animation-play-state: paused; }
+/* Hover pauses it so a logo can be read. */
+.brandMarquee:hover .brandMarquee__track { animation-play-state: paused; }
 
 /* --brand-shift is the width of one row as a share of the track, set by the
    renderer: sliding by exactly that puts the first logo of row 2 where the
@@ -882,22 +881,6 @@ a { color: inherit; text-decoration: none; }
   transition: opacity .3s var(--ease);
 }
 .brandMarquee__item:hover .brandMarquee__logo { opacity: 1; }
-
-.brandMarquee__toggle {
-  display: block;
-  margin: .95rem 0 0 auto;
-  padding: .4rem .95rem;
-  border: 1px solid var(--line);
-  border-radius: 999px;
-  background: var(--white);
-  color: var(--ink-soft);
-  font-family: var(--font-display);
-  font-size: .8rem;
-  font-weight: 700;
-  cursor: pointer;
-  transition: color .25s var(--ease), border-color .25s var(--ease);
-}
-.brandMarquee__toggle:hover { color: var(--navy); border-color: var(--navy); }
 
 /* ---------- contacts ---------- */
 .contacts {

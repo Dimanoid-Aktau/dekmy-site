@@ -490,8 +490,6 @@ window.DEKMY.strings = {
 
     'brands.eyebrow': 'Бренды',
     'brands.marquee': 'Логотипы брендов компании',
-    'brands.pause': 'Остановить',
-    'brands.play': 'Продолжить',
     'brands.title': 'Шесть брендов одного производства',
     'brands.lead':
       'Помимо DEKMY компания выпускает продукцию под брендами «Лёгкое утро», Millo, ULINO, «Дарина» и «Кубанская зорька».',
@@ -614,8 +612,6 @@ window.DEKMY.strings = {
 
     'brands.eyebrow': 'Брендтер',
     'brands.marquee': 'Компания брендтерінің логотиптері',
-    'brands.pause': 'Тоқтату',
-    'brands.play': 'Жалғастыру',
     'brands.title': 'Бір өндірістің алты бренді',
     'brands.lead':
       'DEKMY-дан бөлек компания «Лёгкое утро», Millo, ULINO, «Дарина» және «Кубанская зорька» брендтерімен өнім шығарады.',

@@ -181,7 +181,6 @@
     iceFatRange: need('#iceFatRange'),
     brandMarquee: need('#brandMarquee'),
     brandTrack: need('#brandMarqueeTrack'),
-    brandToggle: need('#brandMarqueeToggle'),
     toTop: need('#toTop'),
     lightbox: /** @type {HTMLDialogElement} */ (need('#lightbox')),
     lightboxImg: /** @type {HTMLImageElement} */ (need('#lightboxImg')),
@@ -359,7 +358,7 @@
    * after the first is kept out of the accessibility tree, so the brand names
    * are read once.
    */
-  var BRAND_LOGO_ROWS = 4;
+  var BRAND_LOGO_ROWS = 5;
 
   function renderBrands() {
     nodes.brandTrack.textContent = '';
@@ -369,7 +368,6 @@
     /* One row is this share of the track: keeping the shift here means it can
        never drift out of step with the number of rows above. */
     nodes.brandTrack.style.setProperty('--brand-shift', (100 / BRAND_LOGO_ROWS) + '%');
-    syncBrandToggle();
   }
 
   /**
@@ -395,22 +393,6 @@
       attributes['aria-hidden'] = 'true';
     }
     return el('ul', attributes, items);
-  }
-
-  /** Label the pause button for the current state and language. */
-  function syncBrandToggle() {
-    var paused = nodes.brandMarquee.classList.contains('is-paused');
-    nodes.brandToggle.textContent = t(paused ? 'brands.play' : 'brands.pause');
-    nodes.brandToggle.setAttribute('aria-pressed', String(paused));
-  }
-
-  /* WCAG 2.2 SC 2.2.2: motion that starts on its own and runs past five
-     seconds needs a way to stop it that does not depend on a pointer. */
-  function bindBrandMarquee() {
-    nodes.brandToggle.addEventListener('click', function () {
-      nodes.brandMarquee.classList.toggle('is-paused');
-      syncBrandToggle();
-    });
   }
 
   /**
@@ -944,7 +926,6 @@
   renderFilters();
 
   bindFilters();
-  bindBrandMarquee();
   bindLightbox();
   bindLanguageSwitch();
   bindHeader();
