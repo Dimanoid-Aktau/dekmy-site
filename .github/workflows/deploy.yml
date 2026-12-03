@@ -40,8 +40,8 @@ jobs:
         uses: actions/upload-pages-artifact@v3
         with:
           path: site
-          # 62 МБ за сборку: при хранении по умолчанию бесплатные 500 МБ
-          # кончаются за день, и deploy-pages перестаёт находить артефакт.
+          # Артефакт нужен только до конца деплоя: короткое хранение бережёт
+          # бесплатные 500 МБ, иначе deploy-pages перестаёт его находить.
           retention-days: 1
 
       - name: Deploy to GitHub Pages

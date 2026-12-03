@@ -553,8 +553,6 @@ window.DEKMY.strings = {
     'contacts.phoneLabel': 'Телефон и факс',
     'contacts.companyLabel': 'Юридическое лицо',
     'contacts.companyValue': 'ТОО «Millina Food Production Company Ltd»',
-    'contacts.catalogLabel': 'Каталог продукции',
-    'contacts.catalogValue': 'Скачать PDF-каталог',
     'contacts.mapLink': 'Открыть на карте',
     'contacts.mapTitle': 'Карта: производство DEKMY в Актау, промзона № 4, здание № 63/5',
 
@@ -673,8 +671,6 @@ window.DEKMY.strings = {
     'contacts.phoneLabel': 'Телефон және факс',
     'contacts.companyLabel': 'Заңды тұлға',
     'contacts.companyValue': '«Millina Food Production Company Ltd» ЖШС',
-    'contacts.catalogLabel': 'Өнімдер каталогы',
-    'contacts.catalogValue': 'PDF-каталогты жүктеу',
     'contacts.mapLink': 'Картадан ашу',
     'contacts.mapTitle': 'Карта: DEKMY өндірісі, Ақтау, № 4 өндіріс аймағы, № 63/5 ғимарат',
 
