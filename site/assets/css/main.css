@@ -167,7 +167,6 @@ a { color: inherit; text-decoration: none; }
 #categories .sectionHead,
 #catalog .sectionHead,
 #icecream .sectionHead { margin-inline: auto; text-align: center; }
-#icecream .iceFacts { justify-content: center; }
 
 /* ---------- buttons ---------- */
 .btn {
@@ -669,29 +668,29 @@ a { color: inherit; text-decoration: none; }
 .tag--fat { background: #fdeaea; color: var(--red-dark); }
 
 /* ---------- ice cream ---------- */
-/* The three figures of the range, as a line of facts under the lead: the
-   section opens like every other one, so they cannot be cards of their own. */
+/* Та же раскладка, что у статистики в hero: число крупно, подпись мелко. */
 .iceFacts {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: .5rem 1.4rem;
-  margin-top: clamp(1.25rem, 2.5vw, 1.75rem);
-}
-.iceFacts__item { display: flex; align-items: baseline; gap: .45rem; }
-.iceFacts__item + .iceFacts__item {
-  padding-left: 1.4rem;
-  border-left: 1px solid var(--line);
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(1rem, 2.5vw, 2rem);
+  margin-top: clamp(1.75rem, 3.5vw, 2.5rem);
+  padding-top: clamp(1.25rem, 2.5vw, 1.75rem);
+  border-top: 1px solid var(--line);
 }
 .iceFacts__value {
   font-family: var(--font-display);
-  font-size: 1.15rem;
+  font-size: clamp(1.9rem, 1.3rem + 2vw, 2.9rem);
   font-weight: 800;
   line-height: 1;
   color: var(--red-text);
   white-space: nowrap;
 }
-.iceFacts__label { font-size: .95rem; color: var(--ink-soft); }
+.iceFacts__label {
+  margin-top: .35rem;
+  font-size: .86rem;
+  line-height: 1.4;
+  color: var(--ink-soft);
+}
 
 .iceBlocks { display: flex; flex-direction: column; gap: clamp(2.5rem, 5vw, 4rem); }
 
@@ -1198,9 +1197,7 @@ a { color: inherit; text-decoration: none; }
 
 @media (max-width: 560px) {
   .hero__stats { grid-template-columns: minmax(0, 1fr); gap: 1.1rem; text-align: left; }
-  /* A rule between the facts reads as a stray mark once they stack. */
-  .iceFacts { flex-direction: column; gap: .55rem; }
-  .iceFacts__item + .iceFacts__item { padding-left: 0; border-left: 0; }
+  .iceFacts { grid-template-columns: minmax(0, 1fr); gap: 1.1rem; }
   .hero__actions .btn { width: 100%; }
   /* Tighter gap so two columns still fit a 375 px phone inside the gutters. */
   :root { --prod-gap: .75rem; }
