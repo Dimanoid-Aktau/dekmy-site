@@ -413,7 +413,8 @@ a { color: inherit; text-decoration: none; }
 
 .wave--down      { --wave-front: var(--white); --wave-back: rgba(255, 255, 255, .34); }
 .wave--toNavy    { --wave-front: var(--navy-deep); --wave-back: rgba(24, 56, 136, .35); }
-.wave--fromNavy  { --wave-front: var(--tint); --wave-back: rgba(238, 243, 253, .38); }
+.wave--fromNavy,
+.wave--toTint    { --wave-front: var(--tint); --wave-back: rgba(238, 243, 253, .38); }
 
 /* ---------- pillars (01-04) ---------- */
 .pillars {
@@ -649,6 +650,75 @@ a { color: inherit; text-decoration: none; }
   color: var(--navy);
 }
 .tag--fat { background: #fdeaea; color: var(--red-dark); }
+
+/* ---------- ice cream ---------- */
+.iceIntro {
+  display: grid;
+  grid-template-columns: minmax(0, 280px) minmax(0, 1fr);
+  gap: clamp(1.5rem, 4vw, 3rem);
+  align-items: center;
+  margin-bottom: clamp(2.5rem, 5vw, 4rem);
+  padding: clamp(1.1rem, 2.5vw, 1.8rem);
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
+  background: var(--white);
+  box-shadow: var(--shadow-sm);
+}
+.iceIntro__cover {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: var(--r-sm);
+}
+.iceIntro__stats {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(1rem, 2.5vw, 2.25rem);
+}
+.iceIntro__statValue {
+  font-family: var(--font-display);
+  font-size: clamp(1.8rem, 1.1rem + 2vw, 2.9rem);
+  font-weight: 900;
+  line-height: 1;
+  color: var(--red);
+}
+.iceIntro__statLabel { margin-top: .55rem; font-size: .9rem; color: var(--ink-soft); }
+
+.iceBlocks { display: flex; flex-direction: column; gap: clamp(2.5rem, 5vw, 4rem); }
+
+.iceBlock__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: .5rem 1rem;
+  margin-bottom: clamp(1.1rem, 2.5vw, 1.75rem);
+  padding-bottom: .9rem;
+  border-bottom: 1px solid var(--line);
+}
+.iceBlock__name {
+  font-family: var(--font-display);
+  font-size: clamp(1.25rem, 1.05rem + .7vw, 1.6rem);
+  font-weight: 800;
+  color: var(--navy);
+}
+.iceBlock__note { flex: 1 1 18rem; font-size: .94rem; color: var(--ink-soft); }
+.iceBlock__count {
+  font-family: var(--font-display);
+  font-size: .82rem;
+  font-weight: 700;
+  color: var(--red-dark);
+  white-space: nowrap;
+}
+
+/* Each card shows a whole catalog page, so the frame takes the page's own
+   ratio: the 3/4 frame of the dairy cards would cut the heading off the top
+   and the fat-content badge off the foot. */
+.prodGrid--ice .prodCard__media { aspect-ratio: 760 / 1098; background: #11151f; }
+.prodGrid--ice .prodCard__media img { object-fit: contain; }
+
+/* The grid is left-aligned here: a brand with one product would otherwise
+   centre its single card under a full-width heading. */
+.prodGrid--ice { justify-content: flex-start; }
 
 /* ---------- quality ---------- */
 .quality__inner {
@@ -965,10 +1035,15 @@ a { color: inherit; text-decoration: none; }
   .site-footer__inner { grid-template-columns: minmax(0, 1fr); }
   .site-footer__legal { text-align: left; }
 
-  /* Between the burger breakpoint and the full header the six labels, the
-     language pair and the printed number no longer fit on one line: the
-     longest label used to wrap onto a second row and push the header out of
-     shape. The number keeps its icon, which is the same tel: link. */
+}
+
+/* Between the burger breakpoint and the full header the seven labels, the
+   language pair and the printed number no longer fit on one line: the longest
+   label used to wrap onto a second row and push the header out of shape. The
+   number keeps its icon, which is the same tel: link. The bound is set by
+   Kazakh, whose labels are the wider pair: measured, the printed number needs
+   1185px there against 1065px in Russian. */
+@media (max-width: 1180px) {
   .site-nav__list { gap: clamp(.65rem, 1.5vw, 1.1rem); }
   .site-header__phone span { display: none; }
   .site-header__phone {
@@ -978,10 +1053,11 @@ a { color: inherit; text-decoration: none; }
   }
 }
 
-@media (max-width: 900px) {
+/* The menu folds into the burger here rather than at 900px: with the seventh
+   label the row needs 1012px, measured, and below that the phone was pushed
+   off the right edge and silently clipped by the page's overflow-x. */
+@media (max-width: 1040px) {
   .burger { display: block; }
-  .site-header__phone span { display: none; }
-  .site-header__phone { padding: .55rem; border-radius: var(--r-sm); background: rgba(255, 255, 255, .16); }
 
   .site-nav {
     position: fixed;
@@ -1003,7 +1079,9 @@ a { color: inherit; text-decoration: none; }
     border-bottom: 1px solid var(--line);
   }
   .site-nav__link::after { display: none; }
+}
 
+@media (max-width: 900px) {
   /* No room beside the copy here, so the scene drops below it: the hero is
      given back exactly the height the scene takes, plus the room the wave
      overlaps, or the mountains come up behind the three figures. */
@@ -1014,6 +1092,9 @@ a { color: inherit; text-decoration: none; }
   }
   .hero__copy { max-width: none; }
   .hero__scroll { display: none; }
+  .iceIntro { grid-template-columns: minmax(0, 1fr); justify-items: center; }
+  .iceIntro__cover { max-width: 320px; }
+  .iceIntro__stats { width: 100%; }
   .filters__label { min-width: 100%; }
   .catGrid { --cat-cols: 2; }
 }
@@ -1044,6 +1125,7 @@ a { color: inherit; text-decoration: none; }
      the same gutter. The nav keeps its margin-left: auto and so stays where
      the row puts it. */
   #catalog > .shell,
+  #icecream > .shell,
   .hero__inner,
   .site-header__inner { max-width: 1834px; }
   .prodGrid { --prod-cols: 6; }

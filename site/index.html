@@ -43,6 +43,7 @@
         <li><a class="site-nav__link" href="#about" data-i18n="nav.about">О компании</a></li>
         <li><a class="site-nav__link" href="#categories" data-i18n="nav.categories">Продукция</a></li>
         <li><a class="site-nav__link" href="#catalog" data-i18n="nav.catalog">Каталог</a></li>
+        <li><a class="site-nav__link" href="#icecream" data-i18n="nav.icecream">Мороженое</a></li>
         <li><a class="site-nav__link" href="#quality" data-i18n="nav.quality">Качество</a></li>
         <li><a class="site-nav__link" href="#brands" data-i18n="nav.brands">Бренды</a></li>
         <li><a class="site-nav__link" href="#contacts" data-i18n="nav.contacts">Контакты</a></li>
@@ -98,15 +99,15 @@
         <dl class="hero__stats reveal">
           <div class="hero__stat">
             <dt class="hero__statValue" data-count-source="products">0</dt>
-            <dd class="hero__statLabel" data-i18n="hero.statPositions">позиций в каталоге</dd>
+            <dd class="hero__statLabel" data-i18n="hero.statPositions">позиция в каталоге</dd>
           </div>
           <div class="hero__stat">
             <dt class="hero__statValue" data-count-source="categories">0</dt>
-            <dd class="hero__statLabel" data-i18n="hero.statCategories">категории продукции</dd>
+            <dd class="hero__statLabel" data-i18n="hero.statCategories">категорий продукции</dd>
           </div>
           <div class="hero__stat">
-            <dt class="hero__statValue" data-count-source="brands">0</dt>
-            <dd class="hero__statLabel" data-i18n="hero.statBrands">бренда холдинга</dd>
+            <dt class="hero__statValue" data-count-source="allBrands">0</dt>
+            <dd class="hero__statLabel" data-i18n="hero.statBrands">брендов холдинга</dd>
           </div>
         </dl>
       </div>
@@ -238,6 +239,55 @@
           Сбросить фильтры
         </button>
       </p>
+    </div>
+
+    <div class="wave wave--up wave--toTint" aria-hidden="true">
+      <svg viewBox="0 0 1440 130" preserveAspectRatio="none" focusable="false">
+        <path class="wave__back"  d="M0,56 C210,112 430,6 720,48 C1010,90 1230,14 1440,52 L1440,130 L0,130 Z"></path>
+        <path class="wave__front" d="M0,86 C190,38 410,122 720,80 C1030,38 1250,112 1440,72 L1440,130 L0,130 Z"></path>
+      </svg>
+    </div>
+  </section>
+
+  <!-- ──────────────────────── ice cream ──────────────────────── -->
+  <section class="section section--tint section--waved" id="icecream" aria-labelledby="icecreamTitle">
+    <div class="shell">
+      <header class="sectionHead">
+        <p class="eyebrow reveal" data-i18n="icecream.eyebrow">Мороженое</p>
+        <h2 class="sectionHead__title reveal" id="icecreamTitle" data-i18n="icecream.title">
+          Мороженое DEKMY
+        </h2>
+        <p class="sectionHead__lead reveal" data-i18n="icecream.lead">
+          Отдельная линейка: пломбир в вафельных стаканчиках и рожках, эскимо в шоколадной
+          глазури, ведёрки по 600 г и мягкая упаковка на килограмм.
+        </p>
+      </header>
+
+      <div class="iceIntro reveal">
+        <img class="iceIntro__cover" src="assets/img/icecream/ic01.webp"
+             width="760" height="1098" loading="lazy" decoding="async"
+             data-i18n-attr="alt" data-i18n="icecream.coverAlt"
+             alt="Каталог мороженого DEKMY — обложка">
+
+        <!-- Every figure is filled from the dataset, so none can drift from
+             the cards below. -->
+        <dl class="iceIntro__stats">
+          <div class="iceIntro__stat">
+            <dt class="iceIntro__statValue" data-count-source="iceCream">0</dt>
+            <dd class="iceIntro__statLabel" data-i18n="icecream.statPositions">позиций мороженого</dd>
+          </div>
+          <div class="iceIntro__stat">
+            <dt class="iceIntro__statValue" data-count-source="iceCreamBrandsInUse">0</dt>
+            <dd class="iceIntro__statLabel" data-i18n="icecream.statBrands">бренда в линейке</dd>
+          </div>
+          <div class="iceIntro__stat">
+            <dt class="iceIntro__statValue" id="iceFatRange">—</dt>
+            <dd class="iceIntro__statLabel" data-i18n="icecream.statFat">жирность в линейке</dd>
+          </div>
+        </dl>
+      </div>
+
+      <div class="iceBlocks" id="iceCreamBlocks"></div>
     </div>
 
     <div class="wave wave--up wave--toNavy" aria-hidden="true">
@@ -416,6 +466,7 @@
     <nav class="site-footer__nav" aria-label="Навигация в подвале">
       <a href="#about" data-i18n="nav.about">О компании</a>
       <a href="#catalog" data-i18n="nav.catalog">Каталог</a>
+      <a href="#icecream" data-i18n="nav.icecream">Мороженое</a>
       <a href="#quality" data-i18n="nav.quality">Качество</a>
       <a href="#contacts" data-i18n="nav.contacts">Контакты</a>
     </nav>

@@ -31,9 +31,20 @@
  * @property {string}        cover     Basename of the category cover image.
  *
  * @typedef {object} Brand
- * @property {string} id
- * @property {string} name
- * @property {LocalizedText} note
+ * @property {string}         id
+ * @property {string}         name
+ * @property {LocalizedText}  note
+ * @property {LocalizedText} [iceNote] Shown instead of `note` in the ice-cream
+ *   section, for a brand whose `note` describes its dairy range.
+ *
+ * @typedef {object} IceCream
+ * @property {string}          id       Stable id, also the image basename.
+ * @property {number}          page     Source page in the ice-cream catalog.
+ * @property {string}          brandId  Key into `brands` or `iceCreamBrands`.
+ * @property {LocalizedText}   name     Product name per language.
+ * @property {LocalizedText[]} variants Flavours or formats printed on the page.
+ * @property {string[]}        packs    Pack sizes as printed.
+ * @property {string[]}        fat      Fat content values as printed.
  */
 
 /* Node has no `window`; alias it so `data.test.js` can load this same file. */
@@ -119,6 +130,10 @@ window.DEKMY.brands = [
       ru: 'Основной бренд компании: кефир, сметана, творог, йогурт и курт',
       kk: 'Компанияның негізгі бренді: кефир, қаймақ, ірімшік, йогурт және құрт',
     },
+    iceNote: {
+      ru: 'Пломбир, эскимо, рожки и стаканчики, от 60 г до килограммовой упаковки',
+      kk: 'Пломбир, эскимо, мүйізшелер мен стақандар, 60 г-нан бір келілік қаптамаға дейін',
+    },
   },
   {
     id: 'legkoe-utro',
@@ -201,6 +216,163 @@ window.DEKMY.products = [
   { id: 'p52', page: 52, brandId: 'ulino', categoryId: 'yogurt', name: { ru: '«Датский» йогурт БИО+', kk: '«Датский» йогурт БИО+' }, packs: ['500 г', '950 г'], fat: ['3,2 %'] },
 ];
 
+/**
+ * Brands that appear only in the ice-cream catalog.
+ *
+ * Kept out of `brands` on purpose: that array drives the dairy catalog's brand
+ * filter, and a chip for a brand with no dairy product would always come back
+ * empty. The brands section renders both arrays together.
+ *
+ * @type {Brand[]}
+ */
+window.DEKMY.iceCreamBrands = [
+  {
+    id: 'darina',
+    name: 'Дарина',
+    note: {
+      ru: 'Мороженое в вафельных стаканчиках: молочное и пломбир по 60 г',
+      kk: 'Вафли стақаншадағы балмұздақ: 60 г сүтті және пломбир',
+    },
+  },
+  {
+    id: 'kubanskaya-zorka',
+    name: 'Кубанская зорька',
+    note: {
+      ru: 'Пломбир пяти вкусов в стаканчиках по 60 г и вёдрах по 600 г',
+      kk: '60 г стақандағы және 600 г шелектегі бес дәмді пломбир',
+    },
+  },
+];
+
+/**
+ * The ice-cream catalog, one entry per printed page.
+ *
+ * Each page of the source document is a single flat image with the pack names
+ * burnt into it, so a page cannot be split into separate photos; where one page
+ * shows several flavours or formats they are listed in `variants` and the page
+ * is shown whole.
+ *
+ * @type {IceCream[]}
+ */
+window.DEKMY.iceCream = [
+  {
+    id: 'ic02', page: 2, brandId: 'dekmy',
+    name: { ru: 'Пломбир', kk: 'Пломбир' },
+    variants: [
+      { ru: 'Клубничный', kk: 'Құлпынай' },
+      { ru: 'Ванильный', kk: 'Ванильді' },
+      { ru: 'Банановый', kk: 'Банан' },
+    ],
+    packs: ['85 г'], fat: ['12 %'],
+  },
+  {
+    id: 'ic03', page: 3, brandId: 'dekmy',
+    name: { ru: 'Пломбир', kk: 'Пломбир' },
+    variants: [
+      { ru: 'Фисташковый', kk: 'Пісте' },
+      { ru: 'Шоколадный', kk: 'Шоколад' },
+    ],
+    packs: ['85 г'], fat: ['12 %'],
+  },
+  {
+    id: 'ic04', page: 4, brandId: 'dekmy',
+    name: { ru: 'Эскимо пломбир', kk: 'Эскимо пломбир' },
+    variants: [
+      { ru: 'На сливках, 60 г', kk: 'Кілегейде, 60 г' },
+      { ru: 'MAGNUM ванильный в шоколадной глазури, 70 г', kk: 'MAGNUM шоколад глазуріндегі ванильді, 70 г' },
+      { ru: 'MAGNUM в шоколадной глазури с арахисом, 70 г', kk: 'MAGNUM жержаңғақты шоколад глазуріндегі, 70 г' },
+    ],
+    packs: ['60 г', '70 г'], fat: ['15 %'],
+  },
+  {
+    id: 'ic05', page: 5, brandId: 'dekmy',
+    name: { ru: '«Бонжур» пломбир в вафельном рожке', kk: '«Бонжур» вафли мүйізшесіндегі пломбир' },
+    variants: [
+      { ru: 'Ванильный с клубничным джемом, в шоколадной глазури', kk: 'Шоколад глазуріндегі құлпынай джемі салынған ванильді' },
+    ],
+    packs: ['70 г'], fat: ['15 %'],
+  },
+  {
+    id: 'ic06', page: 6, brandId: 'dekmy',
+    name: { ru: 'Пломбир «Снек-Айс»', kk: '«Снек-Айс» пломбирі' },
+    variants: [
+      { ru: 'Со вкусом ванили, в шоколадном печенье', kk: 'Шоколадты печеньедегі ваниль дәмді' },
+    ],
+    packs: ['60 г'], fat: ['12 %'],
+  },
+  {
+    id: 'ic07', page: 7, brandId: 'dekmy',
+    name: { ru: 'Мороженое «Фруктовый кефир»', kk: '«Жидек айраны» балмұздағы' },
+    variants: [
+      { ru: 'Клубничный', kk: 'Құлпынай' },
+    ],
+    packs: ['60 г'], fat: ['3,2 %'],
+  },
+  {
+    id: 'ic08', page: 8, brandId: 'dekmy',
+    name: { ru: 'Пломбир в вафельном стаканчике', kk: 'Вафли стақандағы пломбир' },
+    variants: [
+      { ru: 'С ароматом колы', kk: 'Кола хош иісті' },
+    ],
+    packs: ['85 г'], fat: ['12 %'],
+  },
+  {
+    id: 'ic09', page: 9, brandId: 'dekmy',
+    name: { ru: 'Пломбир «ГОСТ» с ароматом ванили', kk: 'Ваниль хош иісті «ГОСТ» пломбирі' },
+    variants: [
+      { ru: 'Вафельный стаканчик, 80 г', kk: 'Вафли стақанша, 80 г' },
+      { ru: 'Вафельный рожок, 110 г', kk: 'Вафли мүйізше, 110 г' },
+    ],
+    packs: ['80 г', '110 г'], fat: ['12 %'],
+  },
+  {
+    id: 'ic10', page: 10, brandId: 'dekmy',
+    name: { ru: 'Пломбир с ароматом ванили', kk: 'Ваниль хош иісті пломбир' },
+    variants: [
+      { ru: 'Мягкая упаковка', kk: 'Жұмсақ қаптама' },
+    ],
+    packs: ['1000 г'], fat: ['12 %'],
+  },
+  {
+    id: 'ic11', page: 11, brandId: 'darina',
+    name: { ru: 'Мороженое в вафельном стаканчике', kk: 'Вафли стақаншадағы балмұздақ' },
+    variants: [
+      { ru: 'Молочное, 6 %', kk: 'Сүтті, 6 %' },
+      { ru: 'Пломбир, 12 %', kk: 'Пломбир, 12 %' },
+    ],
+    packs: ['60 г'], fat: ['6 %', '12 %'],
+  },
+  {
+    id: 'ic12', page: 12, brandId: 'kubanskaya-zorka',
+    name: { ru: 'Пломбир', kk: 'Пломбир' },
+    variants: [
+      { ru: 'Фисташковый', kk: 'Пісте' },
+      { ru: 'Ванильный', kk: 'Ванильді' },
+      { ru: 'Банановый', kk: 'Банан' },
+    ],
+    packs: ['60 г'], fat: ['12 %'],
+  },
+  {
+    id: 'ic13', page: 13, brandId: 'kubanskaya-zorka',
+    name: { ru: 'Пломбир', kk: 'Пломбир' },
+    variants: [
+      { ru: 'Шоколадный', kk: 'Шоколад' },
+      { ru: 'Клубничный', kk: 'Құлпынай' },
+    ],
+    packs: ['60 г'], fat: ['12 %'],
+  },
+  {
+    id: 'ic14', page: 14, brandId: 'kubanskaya-zorka',
+    name: { ru: 'Мороженое, ведёрко', kk: 'Балмұздақ шелегі' },
+    variants: [
+      { ru: 'Шоколадное', kk: 'Шоколад' },
+      { ru: 'Клубничное', kk: 'Құлпынай' },
+      { ru: 'Ванильное', kk: 'Ванильді' },
+    ],
+    packs: ['600 г'], fat: ['12 %'],
+  },
+];
+
 /** Interface strings. Keys match the `data-i18n` attributes in index.html. */
 window.DEKMY.strings = {
   ru: {
@@ -212,6 +384,7 @@ window.DEKMY.strings = {
     'nav.categories': 'Продукция',
     'nav.catalog': 'Каталог',
     'nav.quality': 'Качество',
+    'nav.icecream': 'Мороженое',
     'nav.brands': 'Бренды',
     'nav.contacts': 'Контакты',
     'nav.menu': 'Меню',
@@ -227,9 +400,9 @@ window.DEKMY.strings = {
       'Молочная продукция DEKMY: кефир и айран, сметана, творог, живые йогурты и традиционный курт. Собственное производство в Актау — более 50 позиций в каталоге.',
     'hero.ctaCatalog': 'Смотреть каталог',
     'hero.ctaContact': 'Связаться с нами',
-    'hero.statPositions': 'позиций в каталоге',
-    'hero.statCategories': 'категории продукции',
-    'hero.statBrands': 'бренда холдинга',
+    'hero.statPositions': 'позиция в каталоге',
+    'hero.statCategories': 'категорий продукции',
+    'hero.statBrands': 'брендов холдинга',
     'hero.scroll': 'Листайте вниз',
 
     'about.eyebrow': 'О компании',
@@ -266,6 +439,7 @@ window.DEKMY.strings = {
     'catalog.reset': 'Сбросить фильтры',
     'catalog.packs': 'Фасовка',
     'catalog.fat': 'Жирность',
+    'catalog.variants': 'Вкусы',
     'catalog.packsNa': 'уточняйте',
     'catalog.imageFailed': 'Не удалось загрузить фотографию.',
     'catalog.zoom': 'Открыть фото',
@@ -283,10 +457,20 @@ window.DEKMY.strings = {
     'quality.step4Title': 'Упаковка',
     'quality.step4Text': 'Автоматическая фасовка и маркировка с датой изготовления и сроком годности.',
 
+    'icecream.eyebrow': 'Мороженое',
+    'icecream.title': 'Мороженое DEKMY',
+    'icecream.lead':
+      'Отдельная линейка: пломбир в вафельных стаканчиках и рожках, эскимо в шоколадной глазури, ведёрки по 600 г и мягкая упаковка на килограмм. Жирность от 3,2 % до 15 %.',
+    'icecream.count': 'Позиций в линейке:',
+    'icecream.statPositions': 'позиций мороженого',
+    'icecream.statBrands': 'бренда в линейке',
+    'icecream.statFat': 'жирность пломбира',
+    'icecream.coverAlt': 'Каталог мороженого DEKMY — обложка',
+
     'brands.eyebrow': 'Бренды',
-    'brands.title': 'Четыре бренда одного производства',
+    'brands.title': 'Шесть брендов одного производства',
     'brands.lead':
-      'Помимо DEKMY компания выпускает продукцию под брендами «Лёгкое утро», Millo и ULINO.',
+      'Помимо DEKMY компания выпускает продукцию под брендами «Лёгкое утро», Millo, ULINO, «Дарина» и «Кубанская зорька».',
 
     'contacts.eyebrow': 'Контакты',
     'contacts.title': 'Свяжитесь с нами',
@@ -321,6 +505,7 @@ window.DEKMY.strings = {
     'nav.categories': 'Өнімдер',
     'nav.catalog': 'Каталог',
     'nav.quality': 'Сапа',
+    'nav.icecream': 'Балмұздақ',
     'nav.brands': 'Брендтер',
     'nav.contacts': 'Байланыс',
     'nav.menu': 'Мәзір',
@@ -373,6 +558,7 @@ window.DEKMY.strings = {
     'catalog.found': 'Табылған атау:',
     'catalog.empty': 'Таңдалған сүзгілер бойынша ештеңе табылмады.',
     'catalog.reset': 'Сүзгілерді тазалау',
+    'catalog.variants': 'Дәмдері',
     'catalog.packs': 'Қаптама',
     'catalog.fat': 'Майлылығы',
     'catalog.packsNa': 'нақтылаңыз',
@@ -392,10 +578,20 @@ window.DEKMY.strings = {
     'quality.step4Title': 'Қаптама',
     'quality.step4Text': 'Дайындалған күні мен жарамдылық мерзімі көрсетілген автоматты қаптау және таңбалау.',
 
+    'icecream.eyebrow': 'Балмұздақ',
+    'icecream.title': 'DEKMY балмұздағы',
+    'icecream.lead':
+      'Жеке желі: вафли стақандағы және мүйізшедегі пломбир, шоколад глазуріндегі эскимо, 600 г шелектер және бір келілік жұмсақ қаптама. Майлылығы 3,2 %-дан 15 %-ға дейін.',
+    'icecream.count': 'Желідегі атау саны:',
+    'icecream.statPositions': 'балмұздақ атауы',
+    'icecream.statBrands': 'желідегі бренд',
+    'icecream.statFat': 'пломбир майлылығы',
+    'icecream.coverAlt': 'DEKMY балмұздақ каталогы — мұқабасы',
+
     'brands.eyebrow': 'Брендтер',
-    'brands.title': 'Бір өндірістің төрт бренді',
+    'brands.title': 'Бір өндірістің алты бренді',
     'brands.lead':
-      'DEKMY-дан бөлек компания «Лёгкое утро», Millo және ULINO брендтерімен өнім шығарады.',
+      'DEKMY-дан бөлек компания «Лёгкое утро», Millo, ULINO, «Дарина» және «Кубанская зорька» брендтерімен өнім шығарады.',
 
     'contacts.eyebrow': 'Байланыс',
     'contacts.title': 'Бізбен байланысыңыз',

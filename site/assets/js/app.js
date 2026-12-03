@@ -2,7 +2,8 @@
  * DEKMY site behaviour: language switching, catalog rendering and scroll effects.
  *
  * Depends on `assets/js/data.js`, which must load first and define
- * `window.DEKMY` with `categories`, `brands`, `products` and `strings`.
+ * `window.DEKMY` with `categories`, `brands`, `products`, `iceCream` and
+ * `strings`.
  */
 
 (function () {
@@ -28,30 +29,57 @@
   /**
    * Validate the loaded catalog and return it.
    *
-   * Every product must point at a category and a brand that exist, otherwise a
-   * card would render with an empty label and a broken filter. A bad dataset is
-   * a build error, so it fails loudly rather than degrading silently.
+   * Every item must point at a category and a brand that exist, otherwise a
+   * card would render with an empty label and a broken filter, and no two items
+   * may share an id, or the zoom would open the wrong photo. A bad dataset is a
+   * build error, so it fails loudly rather than degrading silently.
    *
-   * @returns {{categories: object[], brands: object[], products: object[], strings: object}}
+   * Three collections are derived here and used by the counters and the zoom:
+   * `allBrands` (dairy plus ice cream), `iceCreamBrandsInUse` (the brands that
+   * actually have ice cream) and `itemsById` / `photoFolder`.
+   *
+   * @returns {object} the validated dataset.
    * @throws {Error} when the dataset is missing or internally inconsistent.
    */
   function loadCatalog() {
     var data = window.DEKMY;
-    var required = ['products', 'categories', 'brands', 'strings', 'plurals', 'pluralIndex'];
+    var required = [
+      'products', 'iceCream', 'categories', 'brands', 'iceCreamBrands',
+      'strings', 'plurals', 'pluralIndex',
+    ];
     if (!data || required.some(function (key) { return !data[key]; })) {
       throw new Error('DEKMY: assets/js/data.js did not load before app.js');
     }
 
+    data.allBrands = data.brands.concat(data.iceCreamBrands);
+
     var categoryIds = data.categories.map(function (category) { return category.id; });
-    var brandIds = data.brands.map(function (brand) { return brand.id; });
+    var brandIds = data.allBrands.map(function (brand) { return brand.id; });
 
     data.products.forEach(function (product) {
       if (categoryIds.indexOf(product.categoryId) === -1) {
         throw new Error('DEKMY: product ' + product.id + ' has unknown category ' + product.categoryId);
       }
-      if (brandIds.indexOf(product.brandId) === -1) {
-        throw new Error('DEKMY: product ' + product.id + ' has unknown brand ' + product.brandId);
-      }
+    });
+
+    data.itemsById = Object.create(null);
+    data.photoFolder = Object.create(null);
+
+    [['products', data.products], ['icecream', data.iceCream]].forEach(function (entry) {
+      entry[1].forEach(function (item) {
+        if (brandIds.indexOf(item.brandId) === -1) {
+          throw new Error('DEKMY: item ' + item.id + ' has unknown brand ' + item.brandId);
+        }
+        if (data.itemsById[item.id]) {
+          throw new Error('DEKMY: duplicate item id ' + item.id);
+        }
+        data.itemsById[item.id] = item;
+        data.photoFolder[item.id] = entry[0];
+      });
+    });
+
+    data.iceCreamBrandsInUse = data.allBrands.filter(function (brand) {
+      return data.iceCream.some(function (item) { return item.brandId === brand.id; });
     });
 
     return data;
@@ -152,6 +180,8 @@
     productCount: need('#catalogCount'),
     catalogEmpty: need('#catalogEmpty'),
     catalogReset: need('#catalogReset'),
+    iceBlocks: need('#iceCreamBlocks'),
+    iceFatRange: need('#iceFatRange'),
     brandGrid: need('#brandGrid'),
     toTop: need('#toTop'),
     lightbox: /** @type {HTMLDialogElement} */ (need('#lightbox')),
@@ -201,7 +231,7 @@
 
   /** @param {string} brandId @returns {object} */
   function brandById(brandId) {
-    var found = catalog.brands.filter(function (brand) { return brand.id === brandId; })[0];
+    var found = catalog.allBrands.filter(function (brand) { return brand.id === brandId; })[0];
     if (!found) {
       throw new Error('DEKMY: unknown brand ' + brandId);
     }
@@ -215,11 +245,20 @@
     }).length;
   }
 
-  /** @param {string} brandId @returns {number} */
+  /**
+   * Positions a brand has across the whole range, dairy and ice cream.
+   * @param {string} brandId
+   * @returns {number}
+   */
   function countByBrand(brandId) {
-    return catalog.products.filter(function (product) {
-      return product.brandId === brandId;
+    return catalog.products.concat(catalog.iceCream).filter(function (item) {
+      return item.brandId === brandId;
     }).length;
+  }
+
+  /** @param {string} brandId @returns {object[]} that brand's ice cream, in page order */
+  function iceCreamByBrand(brandId) {
+    return catalog.iceCream.filter(function (item) { return item.brandId === brandId; });
   }
 
   /** @returns {object[]} products matching the active filters */
@@ -267,6 +306,7 @@
     renderBrands();
     renderFilters();
     renderProducts();
+    renderIceCream();
   }
 
   // ---------------------------------------------------------------- rendering
@@ -313,7 +353,7 @@
   function renderBrands() {
     nodes.brandGrid.textContent = '';
 
-    catalog.brands.forEach(function (brand, index) {
+    catalog.allBrands.forEach(function (brand, index) {
       nodes.brandGrid.appendChild(
         el('li', { class: 'brandCard reveal', 'data-reveal-step': String(index % 4) }, [
           el('h3', { class: 'brandCard__name' }, [brand.name]),
@@ -366,7 +406,11 @@
   }
 
   /**
-   * Build one product card.
+   * Build one card, for a dairy product or for an ice cream.
+   *
+   * Ice cream carries `variants` — the flavours or formats printed on one page
+   * of the source catalog — which get a spec row of their own above the packs.
+   *
    * @param {object} product
    * @returns {HTMLElement}
    */
@@ -385,10 +429,19 @@
       return el('span', { class: 'tag tag--fat' }, [value]);
     });
 
+    var specRows = !product.variants ? [] : [
+      el('p', { class: 'prodCard__spec' }, [
+        el('span', { class: 'prodCard__specKey' }, [t('catalog.variants') + ':']),
+        el('span', { class: 'prodCard__tags' }, product.variants.map(function (variant) {
+          return el('span', { class: 'tag' }, [variant[language]]);
+        })),
+      ]),
+    ];
+
     return el('li', { class: 'prodCard reveal' }, [
       el('div', { class: 'prodCard__media' }, [
         el('img', {
-          src: 'assets/img/products/' + product.id + '.webp',
+          src: photoSource(product.id, false),
           // Intrinsic size of the generated file, so the ratio is right before
           // the stylesheet applies its own 3:4 frame.
           width: '760',
@@ -402,7 +455,7 @@
       ]),
       el('div', { class: 'prodCard__body' }, [
         el('h3', { class: 'prodCard__title' }, [name]),
-        el('div', { class: 'prodCard__specs' }, [
+        el('div', { class: 'prodCard__specs' }, specRows.concat([
           el('p', { class: 'prodCard__spec' }, [
             el('span', { class: 'prodCard__specKey' }, [t('catalog.packs') + ':']),
             el('span', { class: 'prodCard__tags' }, product.packs.length
@@ -413,9 +466,57 @@
             el('span', { class: 'prodCard__specKey' }, [t('catalog.fat') + ':']),
             el('span', { class: 'prodCard__tags' }, fatTags),
           ]),
-        ]),
+        ])),
       ]),
     ]);
+  }
+
+  // --------------------------------------------------------------- ice cream
+
+  function renderIceCream() {
+    nodes.iceBlocks.textContent = '';
+
+    catalog.iceCreamBrandsInUse.forEach(function (brand) {
+      var items = iceCreamByBrand(brand.id);
+
+      nodes.iceBlocks.appendChild(
+        el('section', { class: 'iceBlock' }, [
+          el('header', { class: 'iceBlock__head reveal' }, [
+            el('h3', { class: 'iceBlock__name' }, [brand.name]),
+            el('p', { class: 'iceBlock__note' }, [(brand.iceNote || brand.note)[language]]),
+            el('p', { class: 'iceBlock__count' }, [countWithNoun('positions', items.length)]),
+          ]),
+          el('ul', { class: 'prodGrid prodGrid--ice' }, items.map(productCard)),
+        ])
+      );
+    });
+
+    observeReveals(nodes.iceBlocks);
+  }
+
+  /**
+   * Lowest and highest fat content in the ice-cream range, as printed.
+   *
+   * Read from the dataset rather than written into the page, so the headline
+   * figure cannot drift from the cards under it.
+   *
+   * @returns {string} e.g. "3,2-15 %"
+   * @throws {Error} when a fat value is not a number followed by a per-cent sign.
+   */
+  function iceCreamFatRange() {
+    var values = catalog.iceCream.reduce(function (all, item) {
+      return all.concat(item.fat);
+    }, []).map(function (printed) {
+      var number = Number(String(printed).replace('%', '').replace(',', '.').trim());
+      if (!isFinite(number)) {
+        throw new Error('DEKMY: fat value "' + printed + '" is not a number');
+      }
+      return number;
+    });
+
+    var format = function (value) { return String(value).replace('.', ','); };
+    return format(Math.min.apply(null, values)) + '–' +
+      format(Math.max.apply(null, values)) + ' %';
   }
 
   function renderProducts() {
@@ -476,9 +577,21 @@
 
   // ---------------------------------------------------------------- lightbox
 
-  /** @param {string} productId @returns {string} */
-  function largePhotoSource(productId) {
-    return 'assets/img/products/' + productId + '@lg.webp';
+  /**
+   * Path to an item's photo. Dairy and ice cream live in separate folders,
+   * which `loadCatalog` recorded per id.
+   *
+   * @param {string} itemId
+   * @param {boolean} large Full-size file for the zoom rather than the card.
+   * @returns {string}
+   * @throws {Error} when the id is not in the dataset.
+   */
+  function photoSource(itemId, large) {
+    var folder = catalog.photoFolder[itemId];
+    if (!folder) {
+      throw new Error('DEKMY: no photo folder for item ' + itemId);
+    }
+    return 'assets/img/' + folder + '/' + itemId + (large ? '@lg' : '') + '.webp';
   }
 
   /** Sources already requested, so hovering a card twice fetches nothing new. */
@@ -494,7 +607,7 @@
    * @param {string} productId
    */
   function preloadLargePhoto(productId) {
-    var source = largePhotoSource(productId);
+    var source = photoSource(productId, true);
     if (requestedPhotos[source]) {
       return;
     }
@@ -518,7 +631,7 @@
 
   /** @param {string} productId */
   function openLightbox(productId) {
-    var product = catalog.products.filter(function (item) { return item.id === productId; })[0];
+    var product = catalog.itemsById[productId];
     if (!product) {
       throw new Error('DEKMY: cannot zoom unknown product ' + productId);
     }
@@ -539,7 +652,7 @@
     nodes.lightboxError.hidden = true;
 
     nodes.lightboxImg.alt = product.name[language] + ' — ' + brand.name;
-    nodes.lightboxImg.src = largePhotoSource(product.id);
+    nodes.lightboxImg.src = photoSource(product.id, true);
 
     // An already-cached photo fires no event here, and a cached failure reports
     // `complete` with no pixels, so both are settled before the dialog opens.
@@ -558,20 +671,26 @@
       settleLightboxPhoto(false);
     });
 
-    nodes.productGrid.addEventListener('click', function (event) {
-      var trigger = /** @type {HTMLElement} */ (event.target).closest('[data-zoom]');
-      if (trigger) {
-        openLightbox(trigger.getAttribute('data-zoom'));
-      }
-    });
+    // Both the catalog grid and the ice-cream blocks are re-rendered on a
+    // language change, so the listeners sit on the containers that stay.
+    var zoomRoots = [nodes.productGrid, nodes.iceBlocks];
 
-    // Both events bubble, so one listener on the grid covers every card.
-    ['pointerover', 'focusin'].forEach(function (type) {
-      nodes.productGrid.addEventListener(type, function (event) {
+    zoomRoots.forEach(function (root) {
+      root.addEventListener('click', function (event) {
         var trigger = /** @type {HTMLElement} */ (event.target).closest('[data-zoom]');
         if (trigger) {
-          preloadLargePhoto(trigger.getAttribute('data-zoom'));
+          openLightbox(trigger.getAttribute('data-zoom'));
         }
+      });
+
+      // Both events bubble, so one listener per container covers every card.
+      ['pointerover', 'focusin'].forEach(function (type) {
+        root.addEventListener(type, function (event) {
+          var trigger = /** @type {HTMLElement} */ (event.target).closest('[data-zoom]');
+          if (trigger) {
+            preloadLargePhoto(trigger.getAttribute('data-zoom'));
+          }
+        });
       });
     });
 
@@ -785,9 +904,12 @@
   bindCounters();
   observeReveals();
 
-  // The two image grids render last so their lazy loading actually applies.
+  nodes.iceFatRange.textContent = iceCreamFatRange();
+
+  // The image grids render last so their lazy loading actually applies.
   afterLoad(function () {
     renderCategories();
     renderProducts();
+    renderIceCream();
   });
 }());

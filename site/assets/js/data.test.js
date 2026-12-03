@@ -3,22 +3,31 @@
  *
  * Run from the project root:  node "site/assets/js/data.test.js"
  *
- * Covers the two things that break silently in the browser: a product pointing
- * at a category or brand that does not exist, and Russian noun agreement, whose
- * teen exceptions are easy to get wrong.
+ * Covers what breaks silently in the browser: an item pointing at a category or
+ * brand that does not exist, two items sharing an id (the zoom would then open
+ * the wrong photo), a photo file that is not on disk, and Russian noun
+ * agreement, whose teen exceptions are easy to get wrong.
  */
 
 'use strict';
 
 const assert = require('node:assert/strict');
+const fs = require('node:fs');
 const path = require('node:path');
 
 const data = require(path.join(__dirname, 'data.js'));
 
+const IMAGES = path.join(__dirname, '..', 'img');
 const LANGUAGES = ['ru', 'kk'];
+
+/* The hero and the section headings spell these counts out in Russian, where
+   the noun has to agree with the number. Pinning them here means a dataset
+   change fails the build instead of quietly producing "6 бренда". */
 const EXPECTED_PRODUCT_COUNT = 51;
 const EXPECTED_CATEGORY_COUNT = 7;
 const EXPECTED_BRAND_COUNT = 4;
+const EXPECTED_ICE_CREAM_COUNT = 13;
+const EXPECTED_ICE_CREAM_BRAND_COUNT = 2;
 
 /** Russian agreement, including the 11-14 exceptions and the 101/111 wrap. */
 function checkRussianPlurals() {
@@ -115,11 +124,73 @@ function checkTaxonomyLocalization() {
   }
 }
 
+/** Every ice cream must resolve to a real brand, with a unique id. */
+function checkIceCream() {
+  const brandIds = new Set(
+    [...data.brands, ...data.iceCreamBrands].map((brand) => brand.id)
+  );
+  const productIds = new Set(data.products.map((product) => product.id));
+
+  assert.equal(data.iceCream.length, EXPECTED_ICE_CREAM_COUNT);
+  assert.equal(data.iceCreamBrands.length, EXPECTED_ICE_CREAM_BRAND_COUNT);
+
+  const seenIds = new Set();
+  for (const item of data.iceCream) {
+    assert.ok(brandIds.has(item.brandId), `${item.id}: bad brand ${item.brandId}`);
+    assert.ok(!seenIds.has(item.id), `${item.id}: duplicate ice-cream id`);
+    assert.ok(!productIds.has(item.id), `${item.id}: id already used by a product`);
+    seenIds.add(item.id);
+
+    assert.ok(item.packs.length > 0, `${item.id}: packs must not be empty`);
+    assert.ok(item.fat.length > 0, `${item.id}: fat content must not be empty`);
+    assert.ok(item.variants.length > 0, `${item.id}: variants must not be empty`);
+    assert.ok(Number.isInteger(item.page) && item.page > 0, `${item.id}: bad source page`);
+
+    for (const languageCode of LANGUAGES) {
+      assert.ok(item.name[languageCode], `${item.id}: missing ${languageCode} name`);
+      for (const variant of item.variants) {
+        assert.ok(variant[languageCode], `${item.id}: variant missing ${languageCode}`);
+      }
+    }
+  }
+
+  for (const brand of data.iceCreamBrands) {
+    assert.ok(brand.name, `brand ${brand.id}: missing name`);
+    for (const languageCode of LANGUAGES) {
+      assert.ok(brand.note[languageCode], `brand ${brand.id}: missing ${languageCode} note`);
+    }
+  }
+}
+
+/**
+ * Every card and every zoom must have a file behind it.
+ *
+ * A missing photo is invisible in review — the card just shows the frame — so
+ * the deploy checks the two files each item needs are actually committed.
+ */
+function checkPhotosExist() {
+  const folders = [
+    ['products', data.products],
+    ['icecream', data.iceCream],
+  ];
+
+  for (const [folder, items] of folders) {
+    for (const item of items) {
+      for (const suffix of ['', '@lg']) {
+        const file = path.join(IMAGES, folder, `${item.id}${suffix}.webp`);
+        assert.ok(fs.existsSync(file), `missing photo: assets/img/${folder}/${item.id}${suffix}.webp`);
+      }
+    }
+  }
+}
+
 const checks = [
   checkRussianPlurals,
   checkKazakhPlurals,
   checkPluralInputGuard,
   checkReferentialIntegrity,
+  checkIceCream,
+  checkPhotosExist,
   checkTranslationParity,
   checkTaxonomyLocalization,
 ];
