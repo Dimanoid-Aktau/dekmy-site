@@ -316,8 +316,8 @@
 
   <!-- ───────────────────────── quality ───────────────────────── -->
   <section class="section section--navy" id="quality" aria-labelledby="qualityTitle">
-    <div class="shell quality__inner">
-      <div class="quality__copy">
+    <div class="shell">
+      <header class="sectionHead">
         <p class="eyebrow eyebrow--light reveal" data-i18n="quality.eyebrow">Качество</p>
         <h2 class="sectionHead__title sectionHead__title--light reveal" id="qualityTitle" data-i18n="quality.title">
           Контроль на каждом этапе
@@ -325,67 +325,26 @@
         <p class="sectionHead__lead sectionHead__lead--light reveal" data-i18n="quality.lead">
           Производство работает по принципу прослеживаемости.
         </p>
+      </header>
 
-        <ol class="steps">
-          <li class="step reveal" data-reveal-step="0">
-            <h3 class="step__title" data-i18n="quality.step1Title">Приёмка молока</h3>
-            <p class="step__text" data-i18n="quality.step1Text">Проверка кислотности, жирности и плотности.</p>
-          </li>
-          <li class="step reveal" data-reveal-step="1">
-            <h3 class="step__title" data-i18n="quality.step2Title">Пастеризация</h3>
-            <p class="step__text" data-i18n="quality.step2Text">Щадящий температурный режим.</p>
-          </li>
-          <li class="step reveal" data-reveal-step="2">
-            <h3 class="step__title" data-i18n="quality.step3Title">Закваска</h3>
-            <p class="step__text" data-i18n="quality.step3Text">Живые культуры по рецептуре.</p>
-          </li>
-          <li class="step reveal" data-reveal-step="3">
-            <h3 class="step__title" data-i18n="quality.step4Title">Упаковка</h3>
-            <p class="step__text" data-i18n="quality.step4Text">Автоматическая фасовка и маркировка.</p>
-          </li>
-        </ol>
-      </div>
-
-      <!-- Decorative: the four stages it marks are already in the list above,
-           so it is hidden from assistive technology rather than duplicated. -->
-      <figure class="quality__visual reveal" aria-hidden="true">
-        <svg class="qualityRing" viewBox="0 0 400 400" focusable="false" role="presentation">
-          <defs>
-            <radialGradient id="qrGlow" cx="50%" cy="46%" r="54%">
-              <stop offset="0%" stop-color="#8fa6e0" stop-opacity=".5"></stop>
-              <stop offset="100%" stop-color="#8fa6e0" stop-opacity="0"></stop>
-            </radialGradient>
-            <linearGradient id="qrDrop" x1="30%" y1="0%" x2="72%" y2="100%">
-              <stop offset="0%" stop-color="#ffffff"></stop>
-              <stop offset="55%" stop-color="#f2f6ff"></stop>
-              <stop offset="100%" stop-color="#cfdcf6"></stop>
-            </linearGradient>
-          </defs>
-
-          <circle class="qualityRing__glow" cx="200" cy="192" r="196" fill="url(#qrGlow)"></circle>
-
-          <circle class="qualityRing__track" cx="200" cy="200" r="150"></circle>
-          <circle class="qualityRing__progress" cx="200" cy="200" r="150"></circle>
-          <circle class="qualityRing__inner" cx="200" cy="200" r="112"></circle>
-
-          <path class="qualityRing__drop" fill="url(#qrDrop)"
-                d="M200 128 C234 176 256 197 256 230 A56 56 0 1 1 144 230 C144 197 166 176 200 128 Z"></path>
-          <ellipse class="qualityRing__shine" cx="177" cy="229" rx="12" ry="19"></ellipse>
-
-          <g class="qualityRing__node" style="--node: 0">
-            <circle cx="200" cy="50" r="27"></circle><text x="200" y="50">01</text>
-          </g>
-          <g class="qualityRing__node" style="--node: 1">
-            <circle cx="350" cy="200" r="27"></circle><text x="350" y="200">02</text>
-          </g>
-          <g class="qualityRing__node" style="--node: 2">
-            <circle cx="200" cy="350" r="27"></circle><text x="200" y="350">03</text>
-          </g>
-          <g class="qualityRing__node" style="--node: 3">
-            <circle cx="50" cy="200" r="27"></circle><text x="50" y="200">04</text>
-          </g>
-        </svg>
-      </figure>
+      <ol class="steps">
+        <li class="step reveal" data-reveal-step="0">
+          <h3 class="step__title" data-i18n="quality.step1Title">Приёмка молока</h3>
+          <p class="step__text" data-i18n="quality.step1Text">Проверка кислотности, жирности и плотности.</p>
+        </li>
+        <li class="step reveal" data-reveal-step="1">
+          <h3 class="step__title" data-i18n="quality.step2Title">Пастеризация</h3>
+          <p class="step__text" data-i18n="quality.step2Text">Щадящий температурный режим.</p>
+        </li>
+        <li class="step reveal" data-reveal-step="2">
+          <h3 class="step__title" data-i18n="quality.step3Title">Закваска</h3>
+          <p class="step__text" data-i18n="quality.step3Text">Живые культуры по рецептуре.</p>
+        </li>
+        <li class="step reveal" data-reveal-step="3">
+          <h3 class="step__title" data-i18n="quality.step4Title">Упаковка</h3>
+          <p class="step__text" data-i18n="quality.step4Text">Автоматическая фасовка и маркировка.</p>
+        </li>
+      </ol>
     </div>
 
     <div class="wave wave--up wave--toLight" aria-hidden="true">

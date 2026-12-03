@@ -163,10 +163,11 @@ a { color: inherit; text-decoration: none; }
 }
 .sectionHead__lead--light { color: rgba(255, 255, 255, .82); }
 
-/* Эти три секции открываются по центру полосы. */
+/* Эти секции открываются по центру полосы. */
 #categories .sectionHead,
 #catalog .sectionHead,
-#icecream .sectionHead { margin-inline: auto; text-align: center; }
+#icecream .sectionHead,
+#quality .sectionHead { margin-inline: auto; text-align: center; }
 
 /* ---------- buttons ---------- */
 .btn {
@@ -775,93 +776,50 @@ a { color: inherit; text-decoration: none; }
 }
 
 /* ---------- quality ---------- */
-.quality__inner {
+/* Четыре этапа идут одной лентой слева направо: номер в кружке, под ним шаг,
+   между кружками — тонкая линия. Картинка не нужна: порядок читается сам. */
+.steps {
+  --step-gap: clamp(1.25rem, 2.5vw, 2.5rem);
+  --step-badge: 3rem;
   display: grid;
-  grid-template-columns: minmax(0, 1.1fr) minmax(0, .9fr);
-  gap: clamp(2rem, 5vw, 4.5rem);
-  align-items: center;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--step-gap);
+  margin-top: clamp(2.5rem, 5vw, 3.5rem);
+  counter-reset: step;
 }
-.steps { display: grid; gap: 1.1rem; margin-top: clamp(2rem, 4vw, 2.75rem); counter-reset: step; }
-.step {
-  position: relative;
-  padding: 1.1rem 1.3rem 1.1rem 4rem;
-  border-radius: var(--r-md);
-  background: rgba(255, 255, 255, .08);
-  border: 1px solid rgba(255, 255, 255, .14);
-}
+.step { position: relative; padding-top: calc(var(--step-badge) + 1.35rem); }
 .step::before {
   counter-increment: step;
   content: counter(step, decimal-leading-zero);
   position: absolute;
-  left: 1.25rem;
-  top: 1.15rem;
+  top: 0;
+  left: 0;
+  display: grid;
+  place-items: center;
+  width: var(--step-badge);
+  height: var(--step-badge);
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, .38);
+  background: rgba(255, 255, 255, .1);
   font-family: var(--font-display);
-  font-size: 1.1rem;
+  font-size: 1rem;
   font-weight: 800;
-  /* The card's rgba(255,255,255,.14) fill lifts the navy behind this number,
-     so a blue tone cannot reach 4.5:1 here; white at .86 does. */
+  /* Белый с .86 — единственное, что берёт 4.5:1 на этой подложке. */
   color: rgba(255, 255, 255, .86);
 }
+/* Линия до кружка следующего этапа; она выходит в промежуток сетки. */
+.step::after {
+  content: '';
+  position: absolute;
+  top: calc(var(--step-badge) / 2);
+  left: calc(var(--step-badge) + .7rem);
+  right: calc(-1 * var(--step-gap) - .7rem);
+  height: 1px;
+  background: rgba(255, 255, 255, .22);
+}
+.step:last-child::after { content: none; }
 .step__title { font-size: 1.08rem; font-weight: 700; }
-.step__text { margin-top: .25rem; font-size: .92rem; color: rgba(255, 255, 255, .76); }
-
-/* Quality ring: a milk drop inside a ring of the four production stages.
-   The ring draws itself and the stage nodes pop in once the block scrolls in. */
-.quality__visual { margin: 0; display: grid; place-items: center; }
-.qualityRing { width: min(100%, 420px); height: auto; }
-
-.qualityRing__track,
-.qualityRing__progress,
-.qualityRing__inner { fill: none; }
-
-.qualityRing__track { stroke: rgba(255, 255, 255, .16); stroke-width: 2; }
-.qualityRing__inner {
-  stroke: rgba(255, 255, 255, .13);
-  stroke-width: 1.5;
-  stroke-dasharray: 2 11;
-  stroke-linecap: round;
-}
-.qualityRing__progress {
-  stroke: rgba(255, 255, 255, .88);
-  stroke-width: 3;
-  stroke-linecap: round;
-  /* Start the stroke at the top node rather than at three o'clock. */
-  transform: rotate(-90deg);
-  transform-origin: 200px 200px;
-  /* 2 * pi * r, with r = 150. */
-  stroke-dasharray: 942.5;
-  stroke-dashoffset: 942.5;
-  transition: stroke-dashoffset 1.7s var(--ease) .15s;
-}
-.reveal.is-in .qualityRing__progress { stroke-dashoffset: 0; }
-
-.qualityRing__drop { filter: drop-shadow(0 16px 28px rgba(5, 16, 44, .5)); }
-.qualityRing__shine { fill: rgba(255, 255, 255, .7); }
-
-.qualityRing__node {
-  opacity: 0;
-  transform: scale(.55);
-  /* fill-box keeps each node scaling about its own centre, not the viewBox. */
-  transform-box: fill-box;
-  transform-origin: center;
-  transition: opacity .45s var(--ease), transform .45s var(--ease);
-  transition-delay: calc(.4s + var(--node) * .2s);
-}
-.reveal.is-in .qualityRing__node { opacity: 1; transform: none; }
-
-.qualityRing__node circle {
-  fill: var(--navy-deep);
-  stroke: rgba(255, 255, 255, .6);
-  stroke-width: 2;
-}
-.qualityRing__node text {
-  fill: var(--white);
-  font-family: var(--font-display);
-  font-size: 19px;
-  font-weight: 800;
-  text-anchor: middle;
-  dominant-baseline: central;
-}
+.step__text { margin-top: .4rem; font-size: .92rem; color: rgba(255, 255, 255, .76); }
 
 /* ---------- brands ---------- */
 /* The strip sits between two white sections, so the band itself — not a section
@@ -1130,12 +1088,13 @@ a { color: inherit; text-decoration: none; }
 
 /* ---------- responsive ---------- */
 @media (max-width: 1080px) {
-  .quality__inner,
+  /* Четыре этапа в ряд не помещаются — складываем их попарно. */
+  .steps { grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: 2rem; }
+  .step:nth-child(2n)::after { content: none; }
   .contacts { grid-template-columns: minmax(0, 1fr); }
   .catGrid { --cat-cols: 3; }
   :root { --prod-cols: 3; }
 
-  .quality__visual { max-width: 420px; margin-inline: auto; }
   /* Узкий экран: меню уходит под логотип, иначе наложилось бы на него. */
   .site-footer__inner { flex-direction: column; align-items: center; gap: 1.5rem; min-height: 0; text-align: center; }
   .site-footer__nav { position: static; transform: none; }
@@ -1206,8 +1165,10 @@ a { color: inherit; text-decoration: none; }
   .catGrid { --cat-cols: 1; }
   :root { --prod-cols: 2; }
 }
-
 @media (max-width: 560px) {
+  /* Телефон: этапы в столбик, соединительная линия теряет смысл. */
+  .steps { grid-template-columns: minmax(0, 1fr); row-gap: 1.75rem; }
+  .step::after { content: none; }
   .hero__stats { grid-template-columns: minmax(0, 1fr); gap: 1.1rem; text-align: left; }
   .iceFacts { grid-template-columns: minmax(0, 1fr); gap: 1.1rem; }
   .hero__actions .btn { width: 100%; }
@@ -1265,7 +1226,4 @@ a { color: inherit; text-decoration: none; }
   /* Hold the strip on the first copy of the list rather than letting the
      shortened animation snap it to the duplicate. */
   .brandMarquee__track { animation: none; transform: none; }
-  /* Show the ring complete instead of waiting for a draw that never runs. */
-  .qualityRing__progress { stroke-dashoffset: 0; }
-  .qualityRing__node { opacity: 1; transform: none; }
 }
