@@ -1109,13 +1109,15 @@ a { color: inherit; text-decoration: none; }
 .lightbox__close svg { width: 20px; height: 20px; fill: currentColor; }
 
 /* ---------- reveal on scroll ---------- */
-.reveal {
+/* .js-reveal ставит инлайновый скрипт в <head> и снимает, если скрипт страницы
+   не ожил: прятать содержимое имеет смысл, только если его есть чем показать. */
+.js-reveal .reveal {
   opacity: 0;
   transform: translateY(26px);
   transition: opacity .7s var(--ease), transform .7s var(--ease);
   transition-delay: calc(var(--reveal-delay, 0) * 1ms);
 }
-.reveal.is-in { opacity: 1; transform: none; }
+.js-reveal .reveal.is-in { opacity: 1; transform: none; }
 
 /* ---------- responsive ---------- */
 @media (max-width: 1080px) {
@@ -1312,7 +1314,7 @@ a { color: inherit; text-decoration: none; }
     animation-iteration-count: 1 !important;
     transition-duration: .001ms !important;
   }
-  .reveal { opacity: 1; transform: none; }
+  .js-reveal .reveal { opacity: 1; transform: none; }
   /* Hold the strip on the first copy of the list rather than letting the
      shortened animation snap it to the duplicate. */
   .brandMarquee__track { animation: none; transform: none; }

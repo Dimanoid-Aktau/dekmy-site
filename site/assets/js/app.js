@@ -998,6 +998,9 @@
   bindHeader();
   bindActiveNav();
   bindCounters();
+  /* Защёлка из <head>: страница прячет блоки до проявления, только пока этот
+     атрибут на месте, то есть пока скрипт дошёл досюда живым. */
+  document.documentElement.setAttribute('data-app', 'ready');
   observeReveals();
 
   nodes.iceFatRange.textContent = iceCreamFatRange();
