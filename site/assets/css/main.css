@@ -1205,7 +1205,9 @@ a { color: inherit; text-decoration: none; }
   }
   .hero__art {
     display: block;
-    width: 100%;
+    /* От края до края экрана: отрицательные поля гасят боковые поля шелла. */
+    width: auto;
+    margin-inline: calc(var(--gutter) * -1);
     /* Пропорции самого рисунка: 7699.74 x 6158.56. */
     aspect-ratio: 7699.74 / 6158.56;
     margin-top: clamp(1.5rem, 5vw, 2.5rem);
