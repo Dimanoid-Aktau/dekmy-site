@@ -38,6 +38,18 @@ jobs:
       - name: Verify the catalog dataset
         run: node site/assets/js/data.test.js
 
+      # Pages отдаёт файлы с max-age=600, и телефон десять минут показывает
+      # старые стили. Подпись версии в ссылках делает каждый деплой новым
+      # адресом, поэтому правка видна сразу. Правится копия в раннере.
+      - name: Stamp the asset links with this commit
+        run: |
+          set -euo pipefail
+          v="${GITHUB_SHA:0:8}"
+          for f in css/main.css js/data.js js/app.js; do
+            sed -i "s|assets/$f\"|assets/$f?v=$v\"|g" site/index.html
+          done
+          test "$(grep -c "?v=$v" site/index.html)" -eq 3
+
       - name: Upload the site directory
         uses: actions/upload-pages-artifact@v3
         with:
