@@ -19,11 +19,13 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  deploy:
+  # Сборка и деплой — две задачи, а не одна. Deploy-pages ищет артефакт по
+  # имени в своём запуске: в одной задаче он спрашивал о нём через полсекунды
+  # после загрузки и не находил, а перезапуск такой задачи грузил артефакт
+  # второй раз — и тогда шаг падал уже на двух одноимённых. Граница между
+  # задачами даёт API время, а перезапустить можно только деплой.
+  build:
     runs-on: ubuntu-latest
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - name: Check out the repository
         uses: actions/checkout@v4
@@ -44,6 +46,13 @@ jobs:
           # бесплатные 500 МБ, иначе deploy-pages перестаёт его находить.
           retention-days: 1
 
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
       - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v4
