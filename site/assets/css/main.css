@@ -1196,6 +1196,24 @@ a { color: inherit; text-decoration: none; }
   /* Телефон: этапы в столбик, соединительная линия теряет смысл. */
   .steps { grid-template-columns: minmax(0, 1fr); row-gap: 1.75rem; }
   .step::after { content: none; }
+
+  /* Телефон — одна узкая колонка, и текст идёт по её центру: заголовки
+     секций, пункты «О компании», этапы «Качества», заголовки брендов
+     мороженого и контакты. Карточки товаров выключку не меняют: их
+     характеристики читаются парами «ключ — значение». */
+  .sectionHead,
+  .pillar,
+  .step,
+  .iceBlock__head,
+  .contacts__list { text-align: center; }
+  .sectionHead { margin-inline: auto; }
+  /* Номер и значок уходят с левого края на середину вслед за текстом. */
+  .pillar__num { left: 50%; transform: translateX(-50%); }
+  .pillar__icon { margin-inline: auto; }
+  .step::before { left: 50%; transform: translateX(-50%); }
+  .iceBlock__head { justify-content: center; }
+  .contacts__item dd { align-items: center; }
+  .contacts__link { align-self: center; }
   .hero__stats { grid-template-columns: minmax(0, 1fr); gap: 1.1rem; text-align: left; }
   .iceFacts { grid-template-columns: minmax(0, 1fr); gap: 1.1rem; }
   .hero__actions .btn { width: 100%; }
