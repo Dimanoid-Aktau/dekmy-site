@@ -550,7 +550,8 @@ window.DEKMY.strings = {
     'contacts.addressLabel': 'Адрес производства',
     'contacts.addressValue':
       'Республика Казахстан, Мангистауская область, 130001, г. Актау, промзона № 4, здание № 63/5',
-    'contacts.phoneLabel': 'Телефон и факс',
+    'contacts.phoneLabel': 'Телефон',
+    'contacts.mobileLabel': 'Мобильный телефон',
     'contacts.companyLabel': 'Юридическое лицо',
     'contacts.companyValue': 'ТОО «Millina Food Production Company Ltd»',
     'contacts.mapLink': 'Открыть на карте',
@@ -668,7 +669,8 @@ window.DEKMY.strings = {
     'contacts.addressLabel': 'Өндіріс мекенжайы',
     'contacts.addressValue':
       'Қазақстан Республикасы, Маңғыстау облысы, 130001, Ақтау қаласы, № 4 өндіріс аймағы, № 63/5 ғимарат',
-    'contacts.phoneLabel': 'Телефон және факс',
+    'contacts.phoneLabel': 'Телефон',
+    'contacts.mobileLabel': 'Ұялы телефон',
     'contacts.companyLabel': 'Заңды тұлға',
     'contacts.companyValue': '«Millina Food Production Company Ltd» ЖШС',
     'contacts.mapLink': 'Картадан ашу',
