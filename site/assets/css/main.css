@@ -1163,9 +1163,12 @@ a { color: inherit; text-decoration: none; }
   }
   .site-nav.is-open { transform: translateY(0); visibility: visible; }
   .site-nav__list { flex-direction: column; gap: 0; }
+  /* Пункты занимают всю ширину выехавшего меню, и текст в них идёт по её
+     середине — как и остальной текст страницы на узком экране. */
   .site-nav__link {
     display: block;
     padding: .85rem .25rem;
+    text-align: center;
     color: var(--navy);
     border-bottom: 1px solid var(--line);
   }
