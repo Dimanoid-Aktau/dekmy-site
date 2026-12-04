@@ -1129,6 +1129,9 @@ a { color: inherit; text-decoration: none; }
   /* Узкий экран: меню уходит под логотип, иначе наложилось бы на него. */
   .site-footer__inner { flex-direction: column; align-items: center; gap: 1.5rem; min-height: 0; text-align: center; }
   .site-footer__nav { position: static; transform: none; }
+  /* img — блочный (сброс вверху файла), поэтому text-align его не центрует.
+     Ширину колонки задаёт слоган, и логотип прижимался к её левому краю. */
+  .site-footer__brand img { margin-inline: auto; }
 
 }
 
@@ -1153,6 +1156,10 @@ a { color: inherit; text-decoration: none; }
    off the right edge and silently clipped by the page's overflow-x. */
 @media (max-width: 1040px) {
   .burger { display: block; }
+
+  /* Меню здесь уходит из потока (position: fixed ниже), и кнопки перестают
+     быть прижатыми к правому краю: ряд съезжал влево на остаток строки. */
+  .site-header__actions { margin-left: auto; }
 
   .site-nav {
     position: fixed;
